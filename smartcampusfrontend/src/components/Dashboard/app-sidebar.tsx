@@ -21,18 +21,22 @@ import {
   CalendarCheck,
   MailOpen,
   UserRound,
+  UsersRound,
   Bell,
+  ChartColumn,
   ClipboardList,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import Logo from "../features/Logo";
 
 export function AppSidebar({ audience = "admin", ...props }: React.ComponentProps<typeof Sidebar> & { audience?: "admin" | "member" }) {
   const { data: session } = useSession();
+  const { data: currentUser } = useCurrentUser();
 
   const navData = {
     user: {
-      name: session?.user?.name || "User",
+      name: currentUser?.fullName || session?.user?.name || "User",
       email: session?.user?.email || "",
       avatar: session?.user?.image || "",
     },
@@ -54,18 +58,19 @@ export function AppSidebar({ audience = "admin", ...props }: React.ComponentProp
       },
       { title: "Notifications", url: "/admin/dashboard/notifications", icon: Bell },
       { title: "Problem reports", url: "/admin/dashboard/problem-reports", icon: ClipboardList },
-      { title: "Clubs", url: "/admin/dashboard/clubs", icon: Users },
+      { title: "Clubs", url: "/admin/dashboard/clubs", icon: UsersRound },
       {
         title: "Reservations",
         url: "/admin/dashboard/reservations",
         icon: CalendarCheck,
       },
+      { title: "Statistics", url: "/admin/dashboard/statistics", icon: ChartColumn },
     ] : [
       { title: "Dashboard", url: "/portal/dashboard", icon: LayoutDashboard },
       { title: "My reservations", url: "/portal/dashboard/reservations", icon: CalendarCheck },
       { title: "Notifications", url: "/portal/dashboard/notifications", icon: Bell },
       { title: "Problem reports", url: "/portal/dashboard/problem-reports", icon: ClipboardList },
-      { title: "My clubs", url: "/portal/dashboard/clubs", icon: Users },
+      { title: "My clubs", url: "/portal/dashboard/clubs", icon: UsersRound },
       { title: "Invitations", url: "/portal/dashboard/invitations", icon: MailOpen },
       { title: "My account", url: "/portal/dashboard/account", icon: UserRound },
     ],
@@ -95,7 +100,7 @@ export function AppSidebar({ audience = "admin", ...props }: React.ComponentProp
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navData.navMain} />
+        <NavMain label={audience === "admin" ? "Administration" : "My campus"} items={navData.navMain} />
         <NavSecondary items={navData.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

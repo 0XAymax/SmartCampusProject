@@ -97,7 +97,7 @@ export default function ClassroomsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-display-sm">Classrooms</h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -113,13 +113,13 @@ export default function ClassroomsPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {statCards.map((stat) => (
           <Card key={stat.label} size="sm">
-            <CardContent className="flex items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                <stat.icon className="size-4 text-muted-foreground" />
+            <CardContent className="flex items-start justify-between gap-3">
+              <div className="order-2 text-clay">
+                <stat.icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">{stat.label}</p>
-                <p className="text-lg font-semibold tabular-nums leading-tight">
+                <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <p className="mt-2 font-heading text-4xl leading-none font-medium tabular-nums">
                   {isLoading ? "–" : stat.value}
                 </p>
               </div>

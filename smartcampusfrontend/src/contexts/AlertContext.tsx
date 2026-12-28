@@ -91,7 +91,7 @@ export function AlertProvider({ children }: { children: ReactNode }) {
               onClick={handleConfirm}
               className={
                 alertOptions?.variant === "destructive"
-                  ? "bg-red-600 hover:bg-red-700"
+                  ? "bg-destructive text-white hover:bg-destructive/90"
                   : ""
               }
             >

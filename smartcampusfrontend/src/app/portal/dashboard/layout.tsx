@@ -6,6 +6,6 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 export default function MemberDashboardLayout({ children }: { children: React.ReactNode }) {
   return <DashboardGuard audience="member"><SidebarProvider>
     <AppSidebar audience="member" />
-    <SidebarInset><SiteHeader />{children}</SidebarInset>
+    <SidebarInset><SiteHeader /><div className="mx-auto flex w-full max-w-(--ds-page-width) flex-1 flex-col md:px-4 md:py-3">{children}</div></SidebarInset>
   </SidebarProvider></DashboardGuard>;
 }

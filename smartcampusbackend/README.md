@@ -192,7 +192,8 @@ created by a deleted user are retained; their creator fields become null.
 Classroom management is restricted to users with the `ADMINISTRATOR` or
 `SUPERADMIN` role.
 Supported classroom types are `SPORT`, `LAB`, `REGULAR`, `AMPHI`, and
-`THEATRE`. The optional `description` can record equipment and intended uses.
+`THEATRE`. The optional `description` can record intended uses. The optional
+`equipment` array accepts the values of `ClassroomEquipment`.
 The creator is taken from the authenticated administrator; it cannot be
 supplied by the client.
 
@@ -214,7 +215,8 @@ Create or update request example:
   "department": "IT",
   "type": "REGULAR",
   "capacity": 40,
-  "description": "Projector and whiteboard; suitable for lectures and presentations."
+  "description": "Suitable for lectures and presentations.",
+  "equipment": ["PROJECTOR", "WHITEBOARD"]
 }
 ```
 
@@ -278,6 +280,22 @@ notifications are not configured.
 ### Room outages
 
 Administrators can list and create outages with `GET` and `POST /api/classrooms/{id}/outages`, and remove one with `DELETE /api/classrooms/{id}/outages/{outageId}`. Creation requires offset `startTime`, `endTime`, and `reason`; the end must be in the future. Outages that overlap pending or approved reservations or another outage are rejected. Availability, reservation creation, and moves respect outages.
+
+### Statistics
+
+Administrators see room usage for a period (default: the last 30 days, at most
+366 days; `to` is not included):
+
+```http
+GET /api/statistics/rooms?from=2030-01-01&to=2030-02-01
+GET /api/statistics/rooms.csv?from=2030-01-01&to=2030-02-01
+Authorization: Bearer <administrator-token>
+```
+
+For each classroom: reserved hours from approved reservations (timetable,
+bookings, club meetings and events), split by reservation type. The report also
+lists the 10 busiest weekday hours and the 5 least reserved rooms. The CSV export
+has the same numbers, one row per classroom.
 
 ### Logout
 

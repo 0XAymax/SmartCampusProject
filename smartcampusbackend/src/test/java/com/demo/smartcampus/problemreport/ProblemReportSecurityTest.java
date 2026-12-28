@@ -4,6 +4,8 @@ import com.demo.smartcampus.auth.security.JwtAuthenticationFilter;
 import com.demo.smartcampus.auth.security.SecurityConfig;
 import com.demo.smartcampus.auth.service.JwtService;
 import com.demo.smartcampus.user.service.UserService;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +18,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProblemReportController.class)
@@ -45,6 +49,15 @@ class ProblemReportSecurityTest {
         mvc.perform(get(path + "/classrooms").with(user("teacher").roles("TEACHER"))).andExpect(status().isOk());
         mvc.perform(get(path + "/mine").with(user("student").roles("STUDENT"))).andExpect(status().isOk());
         verify(reports).mine("student");
+        UUID room = UUID.randomUUID();
+        String unresolved = path + "/classrooms/" + room + "/unresolved";
+        when(reports.unresolvedForClassroom(room)).thenReturn(List.of(new ClassroomProblemResponse(
+                UUID.randomUUID(), ProblemCategory.OTHER, "Broken", ProblemStatus.OPEN, Instant.now())));
+        mvc.perform(get(unresolved)).andExpect(status().isForbidden());
+        mvc.perform(get(unresolved).with(user("admin").roles("ADMINISTRATOR"))).andExpect(status().isForbidden());
+        mvc.perform(get(unresolved).with(user("student").roles("STUDENT"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].description").value("Broken"))
+                .andExpect(jsonPath("$[0].reporterName").doesNotExist());
         mvc.perform(get(path).with(user("admin").roles("ADMINISTRATOR"))).andExpect(status().isOk());
         mvc.perform(post(path).with(user("student").roles("STUDENT")).contentType("application/json")
                 .content(body.replace("Broken", "  "))).andExpect(status().isBadRequest());

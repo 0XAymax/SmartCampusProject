@@ -26,12 +26,12 @@ export default function ReservationsPage() {
         <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>Try again</Button>
       </div>}
       {isPending ? <div className="space-y-2">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-        : reservations?.length === 0 ? <div className="flex flex-col items-center rounded-lg border border-dashed py-16 text-center">
+        : reservations?.length === 0 ? <div className="flex flex-col items-center rounded-xl border border-dashed py-16 text-center">
           <CalendarCheck className="mb-3 size-6 text-muted-foreground" />
           <p className="text-sm font-medium">No reservations</p>
           <p className="mt-1 text-xs text-muted-foreground">Reservation requests will appear here.</p>
         </div>
-        : reservations && <div className="rounded-lg border"><Table>
+        : reservations && <div className="rounded-xl border"><Table>
           <TableHeader><TableRow><TableHead>Request</TableHead><TableHead>Organizer</TableHead><TableHead>Classroom</TableHead><TableHead>Status</TableHead><TableHead>Start</TableHead><TableHead>End</TableHead><TableHead><span className="sr-only">Review</span></TableHead></TableRow></TableHeader>
           <TableBody>{reservations.map((reservation) => <TableRow key={reservation.id}>
             <TableCell className="font-medium">{reservation.title}</TableCell>

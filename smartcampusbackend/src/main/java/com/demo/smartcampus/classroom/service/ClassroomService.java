@@ -2,6 +2,7 @@ package com.demo.smartcampus.classroom.service;
 
 import com.demo.smartcampus.classroom.dto.ClassroomRequest;
 import com.demo.smartcampus.classroom.entity.Classroom;
+import com.demo.smartcampus.classroom.entity.ClassroomEquipment;
 import com.demo.smartcampus.classroom.repository.ClassroomRepository;
 import com.demo.smartcampus.common.exception.ClassroomNotFoundException;
 import com.demo.smartcampus.user.entity.User;
@@ -39,6 +40,7 @@ public class ClassroomService {
                 normalizeDescription(request.getDescription()),
                 admin
         );
+        classroom.setEquipment(normalizeEquipment(request.getEquipment()));
         return classroomRepository.save(classroom);
     }
 
@@ -59,6 +61,7 @@ public class ClassroomService {
         classroom.setType(request.getType());
         classroom.setCapacity(request.getCapacity());
         classroom.setDescription(normalizeDescription(request.getDescription()));
+        classroom.setEquipment(normalizeEquipment(request.getEquipment()));
         return classroomRepository.save(classroom);
     }
 
@@ -79,6 +82,10 @@ public class ClassroomService {
             throw new AccessDeniedException("Only administrators or superadmins can manage classrooms");
         }
         return user;
+    }
+
+    private List<ClassroomEquipment> normalizeEquipment(List<ClassroomEquipment> equipment) {
+        return equipment == null ? List.of() : equipment.stream().distinct().toList();
     }
 
     private String normalizeDescription(String description) {

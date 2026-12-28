@@ -1,9 +1,11 @@
 package com.demo.smartcampus.classroom.dto;
 
 import com.demo.smartcampus.classroom.entity.Classroom;
+import com.demo.smartcampus.classroom.entity.ClassroomEquipment;
 import com.demo.smartcampus.classroom.entity.ClassroomType;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public class ClassroomResponse {
@@ -19,6 +21,8 @@ public class ClassroomResponse {
     private int capacity;
 
     private String description;
+
+    private List<ClassroomEquipment> equipment;
 
     private UUID createdById;
 
@@ -36,6 +40,7 @@ public class ClassroomResponse {
         response.type = classroom.getType();
         response.capacity = classroom.getCapacity();
         response.description = classroom.getDescription();
+        response.equipment = classroom.getEquipment();
         if (classroom.getCreatedBy() != null) {
             response.createdById = classroom.getCreatedBy().getId();
             response.createdByEmail = classroom.getCreatedBy().getEmail();
@@ -67,6 +72,10 @@ public class ClassroomResponse {
 
     public String getDescription() {
         return description;
+    }
+
+    public List<ClassroomEquipment> getEquipment() {
+        return equipment;
     }
 
     public UUID getCreatedById() {

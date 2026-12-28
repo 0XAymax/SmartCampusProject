@@ -6,6 +6,8 @@ import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +52,14 @@ class ClassroomRequestValidationTest {
     void shouldRejectDescriptionsLongerThanOneThousandCharacters() {
         ClassroomRequest request = request("F11", "IT", ClassroomType.REGULAR, 40);
         request.setDescription("a".repeat(1001));
+
+        assertEquals(1, validator.validate(request).size());
+    }
+
+    @Test
+    void shouldRejectNullEquipmentValues() {
+        ClassroomRequest request = request("F11", "IT", ClassroomType.REGULAR, 40);
+        request.setEquipment(Collections.singletonList(null));
 
         assertEquals(1, validator.validate(request).size());
     }

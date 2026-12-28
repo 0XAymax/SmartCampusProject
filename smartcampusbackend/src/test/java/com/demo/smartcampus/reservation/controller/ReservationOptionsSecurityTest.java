@@ -3,6 +3,7 @@ package com.demo.smartcampus.reservation.controller;
 import com.demo.smartcampus.auth.security.JwtAuthenticationFilter;
 import com.demo.smartcampus.auth.security.SecurityConfig;
 import com.demo.smartcampus.auth.service.JwtService;
+import com.demo.smartcampus.classroom.entity.ClassroomEquipment;
 import com.demo.smartcampus.classroom.entity.ClassroomType;
 import com.demo.smartcampus.reservation.dto.ReservationAttendeeOption;
 import com.demo.smartcampus.reservation.dto.ReservationClassroomOption;
@@ -50,7 +51,8 @@ class ReservationOptionsSecurityTest {
         UUID classroomId = UUID.randomUUID();
         UUID attendeeId = UUID.randomUUID();
         when(reservationService.findClassroomOptions("student@example.com")).thenReturn(List.of(
-                new ReservationClassroomOption(classroomId, "Room A", "IT", ClassroomType.REGULAR, 20)));
+                new ReservationClassroomOption(classroomId, "Room A", "IT", ClassroomType.REGULAR, 20,
+                                List.of(ClassroomEquipment.PROJECTOR))));
         when(reservationService.findAttendeeOptions("teacher@example.com")).thenReturn(List.of(
                 new ReservationAttendeeOption(attendeeId, "Student Name", UserRole.STUDENT)));
 
@@ -58,6 +60,7 @@ class ReservationOptionsSecurityTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(classroomId.toString()))
                 .andExpect(jsonPath("$[0].capacity").value(20))
+                .andExpect(jsonPath("$[0].equipment[0]").value("PROJECTOR"))
                 .andExpect(jsonPath("$[0].createdByEmail").doesNotExist());
         mvc.perform(get("/api/reservations/attendees").with(user("teacher@example.com").roles("TEACHER")))
                 .andExpect(status().isOk())
@@ -72,7 +75,8 @@ class ReservationOptionsSecurityTest {
         UUID id = UUID.randomUUID();
         when(reservationService.findAvailableClassrooms("student@example.com", OffsetDateTime.parse(start),
                 OffsetDateTime.parse(end))).thenReturn(List.of(
-                        new ReservationClassroomOption(id, "Room A", "IT", ClassroomType.REGULAR, 20)));
+                        new ReservationClassroomOption(id, "Room A", "IT", ClassroomType.REGULAR, 20,
+                                List.of(ClassroomEquipment.PROJECTOR))));
 
         mvc.perform(get("/api/reservations/classrooms/available").param("startTime", start).param("endTime", end)
                         .with(user("student@example.com").roles("STUDENT")))

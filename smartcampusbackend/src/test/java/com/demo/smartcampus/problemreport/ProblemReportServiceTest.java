@@ -7,7 +7,9 @@ import com.demo.smartcampus.common.exception.ClassroomNotFoundException;
 import com.demo.smartcampus.user.entity.User;
 import com.demo.smartcampus.user.entity.UserRole;
 import com.demo.smartcampus.user.repository.UserRepository;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -44,6 +46,28 @@ class ProblemReportServiceTest {
                 service.updateStatus(report.id(), new ProblemStatusRequest(ProblemStatus.RESOLVED)).status());
         assertEquals(ProblemStatus.OPEN,
                 service.updateStatus(report.id(), new ProblemStatusRequest(ProblemStatus.OPEN)).status());
+    }
+
+    @Test
+    void classroomProblemsIncludeEveryReporterButExcludeResolvedAndOtherRooms() {
+        User alice = users.save(new User("Alice", "alice@example.com", "hash", UserRole.STUDENT));
+        User bob = users.save(new User("Bob", "bob@example.com", "hash", UserRole.TEACHER));
+        Classroom room = classrooms.save(new Classroom("Lab", "IT", ClassroomType.LAB, 10, null));
+        Classroom other = classrooms.save(new Classroom("Other", "IT", ClassroomType.LAB, 10, null));
+        UUID open = report(alice, room, "Open").id();
+        UUID inProgress = report(bob, room, "In progress").id();
+        service.updateStatus(inProgress, new ProblemStatusRequest(ProblemStatus.IN_PROGRESS));
+        service.updateStatus(report(bob, room, "Fixed").id(), new ProblemStatusRequest(ProblemStatus.RESOLVED));
+        report(alice, other, "Elsewhere");
+
+        assertEquals(Set.of(open, inProgress), service.unresolvedForClassroom(room.getId()).stream()
+                .map(ClassroomProblemResponse::id).collect(Collectors.toSet()));
+        assertThrows(ClassroomNotFoundException.class, () -> service.unresolvedForClassroom(UUID.randomUUID()));
+    }
+
+    private ProblemReportResponse report(User reporter, Classroom room, String description) {
+        return service.create(reporter.getEmail(),
+                new ProblemReportRequest(room.getId(), ProblemCategory.OTHER, description));
     }
 
     @Test

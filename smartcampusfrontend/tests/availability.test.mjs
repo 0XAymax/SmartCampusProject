@@ -40,7 +40,7 @@ test("changing time clears the room; loading and failed availability prevent sub
   let submissions = 0;
   let lastSubmission;
   let requestedWindow;
-  const room = { id: "room-1", name: "Room", department: "IT", type: "REGULAR", capacity: 10 };
+  const room = { id: "room-1", name: "Room", department: "IT", type: "REGULAR", capacity: 10, equipment: ["PROJECTOR"] };
   const classrooms = { data: [room], isSuccess: true, isFetching: false, isError: false };
   const jsx = (type, props) => ({ type, props: props ?? {} });
   class ApiError extends Error {}
@@ -49,6 +49,7 @@ test("changing time clears the room; loading and failed availability prevent sub
     "react/jsx-runtime": { jsx, jsxs: jsx },
     "next/link": { default: "Link" }, "next/navigation": { useRouter: () => ({ push() {} }) },
     "lucide-react": { ArrowLeft: "ArrowLeft", ChevronDown: "ChevronDown", X: "X" },
+    "@/components/Reservation/classroom-details": { ClassroomDetails: "ClassroomDetails" },
     "@/hooks/use-current-user": { useCurrentUser: () => ({ data: { id: "user", role: "STUDENT" } }) },
     "@/hooks/use-clubs": { useMyClubs: () => ({ data: [{ id: "club-1", name: "Chess" }] }) },
     "@/hooks/use-current-time": { useCurrentTime: () => now },
@@ -58,7 +59,7 @@ test("changing time clears the room; loading and failed availability prevent sub
     },
     "@/lib/api/client": { ApiError },
     "@/lib/reservations/availability": { availabilityWindow },
-    "@/lib/types/classroom.types": { CLASSROOM_TYPE_LABELS: { REGULAR: "Regular" } },
+    "@/lib/types/classroom.types": { CLASSROOM_TYPE_LABELS: { REGULAR: "Regular" }, CLASSROOM_EQUIPMENT_LABELS: { PROJECTOR: "Projector" } },
   };
   for (const [file, names] of Object.entries({ button: ["Button"], card: ["Card", "CardContent", "CardDescription", "CardHeader", "CardTitle"], checkbox: ["Checkbox"], input: ["Input"], label: ["Label"], popover: ["Popover", "PopoverContent", "PopoverTrigger"], select: ["Select", "SelectContent", "SelectItem", "SelectTrigger", "SelectValue"], textarea: ["Textarea"] })) {
     imports[`@/components/ui/${file}`] = Object.fromEntries(names.map(name => [name, name]));
@@ -74,8 +75,10 @@ test("changing time clears the room; loading and failed availability prevent sub
   input("start", "2030-01-02T10:00"); input("end", "2030-01-02T11:00"); input("title", "Study");
   find(render(), n => n.type === "Select").props.onValueChange(room.id);
   assert.equal(find(render(), n => n.type === "Select").props.value, room.id);
+  assert.equal(find(render(), n => n.type === "ClassroomDetails").props.classroom, room);
   input("end", "2030-01-02T12:00");
   assert.equal(find(render(), n => n.type === "Select").props.value, "");
+  assert.equal(find(render(), n => n.type === "ClassroomDetails"), undefined);
   assert.equal(requestedWindow[2], new Date("2030-01-02T12:00").toISOString());
   find(render(), n => n.type === "Select").props.onValueChange(room.id);
   for (const mode of ["loading", "failed"]) {
@@ -147,6 +150,7 @@ test("notification inbox links to the right dashboard and marks notifications re
     react: { useState: initial => { const i = cursor++; if (!(i in state)) state[i] = initial; return [state[i], value => { state[i] = value; }]; } },
     "react/jsx-runtime": { jsx, jsxs: jsx },
     "next/link": { default: "Link" },
+    "@/components/ui/badge": { Badge: "Badge" },
     "@/components/ui/button": { Button: "Button" },
     "@/components/Reservation/reservation-display": { formatReservationDate: value => value },
     "@/hooks/use-current-user": { useCurrentUser: () => ({ data: { id: "user-1" } }) },

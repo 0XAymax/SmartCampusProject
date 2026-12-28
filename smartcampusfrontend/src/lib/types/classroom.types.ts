@@ -9,6 +9,37 @@ export const CLASSROOM_TYPE_LABELS: Record<ClassroomType, string> = {
   THEATRE: "Theatre",
 };
 
+export const CLASSROOM_EQUIPMENT = [
+  "PROJECTOR",
+  "INTERACTIVE_SCREEN",
+  "TELEVISION",
+  "WHITEBOARD",
+  "COMPUTERS",
+  "SOUND_SYSTEM",
+  "MICROPHONE",
+  "VIDEO_CONFERENCING",
+  "AIR_CONDITIONING",
+  "LAB_EQUIPMENT",
+  "SPORTS_EQUIPMENT",
+  "STAGE_LIGHTING",
+] as const;
+export type ClassroomEquipment = (typeof CLASSROOM_EQUIPMENT)[number];
+
+export const CLASSROOM_EQUIPMENT_LABELS: Record<ClassroomEquipment, string> = {
+  PROJECTOR: "Projector",
+  INTERACTIVE_SCREEN: "Interactive screen",
+  TELEVISION: "Television",
+  WHITEBOARD: "Whiteboard",
+  COMPUTERS: "Computers",
+  SOUND_SYSTEM: "Sound system",
+  MICROPHONE: "Microphone",
+  VIDEO_CONFERENCING: "Video conferencing",
+  AIR_CONDITIONING: "Air conditioning",
+  LAB_EQUIPMENT: "Lab equipment",
+  SPORTS_EQUIPMENT: "Sports equipment",
+  STAGE_LIGHTING: "Stage lighting",
+};
+
 export interface Classroom {
   id: string;
   name: string;
@@ -16,6 +47,7 @@ export interface Classroom {
   type: ClassroomType;
   capacity: number;
   description: string | null;
+  equipment: ClassroomEquipment[];
   createdById: string;
   createdByEmail: string;
   createdAt: string;
@@ -28,4 +60,5 @@ export interface ClassroomRequest {
   type: ClassroomType;
   capacity: number;
   description: string | null;
+  equipment: ClassroomEquipment[];
 }

@@ -13,8 +13,8 @@ const statusLabels: Record<ReservationStatus | InvitationStatus, string> = {
 
 export function StatusBadge({ status }: { status: ReservationStatus | InvitationStatus }) {
   const variant = status === "REJECTED" || status === "CANCELLED" || status === "DECLINED"
-    ? "destructive" : status === "APPROVED" || status === "ACCEPTED" ? "secondary" : "outline";
-  return <Badge variant={variant}>{statusLabels[status]}</Badge>;
+    ? "destructive" : status === "APPROVED" || status === "ACCEPTED" ? "success" : "warning";
+  return <Badge variant={variant}><span aria-hidden="true" className="size-1.5 rounded-full bg-current" />{statusLabels[status]}</Badge>;
 }
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {

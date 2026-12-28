@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -36,16 +37,16 @@ export default function UsersPage() {
       <div><h2 className="text-display-sm">Users</h2><p className="mt-1 text-sm text-muted-foreground">Create and manage student and teacher accounts.</p></div>
       <Button onClick={() => setOpen(true)}><Plus className="size-4" /> Add user</Button>
     </div>
-    {users.isPending ? <p>Loading users…</p> : users.isError ? <div className="space-y-3"><p>Could not load users.</p><Button variant="outline" onClick={() => users.refetch()}>Try again</Button></div> : <div className="rounded-lg border"><Table>
+    {users.isPending ? <p>Loading users…</p> : users.isError ? <div className="space-y-3"><p>Could not load users.</p><Button variant="outline" onClick={() => users.refetch()}>Try again</Button></div> : <div className="rounded-xl border"><Table>
       <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Status</TableHead><TableHead>Password</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
       <TableBody>{users.data.length === 0 ? <TableRow><TableCell colSpan={6}>No users found.</TableCell></TableRow> : users.data.map(user => {
         const manageable = user.role === "STUDENT" || user.role === "TEACHER" || user.role === "PENDING";
         return <TableRow key={user.id}>
-          <TableCell>{user.fullName}{user.clubManager && <span className="ml-2 text-xs text-muted-foreground">Club manager</span>}</TableCell>
-          <TableCell>{user.email}</TableCell>
+          <TableCell className="font-medium">{user.fullName}{user.clubManager && <span className="ml-2 text-xs font-normal text-muted-foreground">Club manager</span>}</TableCell>
+          <TableCell className="text-muted-foreground">{user.email}</TableCell>
           <TableCell>{manageable ? <Select value={user.role} disabled={role.isPending} onValueChange={value => role.mutate({ id: user.id, value: value as ManagedRole })}><SelectTrigger aria-label={`Role for ${user.fullName}`}><SelectValue /></SelectTrigger><SelectContent>{user.role === "PENDING" && <SelectItem value="PENDING" disabled>Pending</SelectItem>}<SelectItem value="STUDENT">Student</SelectItem><SelectItem value="TEACHER">Teacher</SelectItem></SelectContent></Select> : user.role === "SUPERADMIN" ? "Superadmin" : "Administrator"}</TableCell>
-          <TableCell>{user.enabled ? "Enabled" : "Disabled"}</TableCell>
-          <TableCell>{user.mustChangePassword ? "Change required" : "Set"}</TableCell>
+          <TableCell><Badge variant={user.enabled ? "success" : "outline"}>{user.enabled ? "Enabled" : "Disabled"}</Badge></TableCell>
+          <TableCell className="text-muted-foreground">{user.mustChangePassword ? "Change required" : "Set"}</TableCell>
           <TableCell>{manageable && <Button variant="outline" size="sm" disabled={status.isPending} onClick={() => status.mutate({ id: user.id, enabled: !user.enabled })}>{user.enabled ? "Disable" : "Enable"}</Button>}</TableCell>
         </TableRow>;
       })}</TableBody>

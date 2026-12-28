@@ -1,19 +1,16 @@
 const STEPS = [
   {
-    number: "01",
     title: "Get an account",
     description:
       "Administrators create accounts for students and teachers, who sign in with a temporary password.",
   },
   {
-    number: "02",
     title: "Set up your campus",
     description:
       "Administrators add classrooms with department, type, and capacity. Build your campus map in minutes.",
   },
   {
-    number: "03",
-    title: "Manage & schedule",
+    title: "Manage and schedule",
     description:
       "Browse rooms, check availability, and assign spaces. Everything stays in sync across the team.",
   },
@@ -21,30 +18,19 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="border-t border-border/50">
-      <div className="mx-auto max-w-6xl px-6 py-24">
-        <div className="mb-12 max-w-lg">
-          <h2 className="text-display-md">How it works</h2>
-          <p className="mt-2 text-muted-foreground">
-            Get up and running in three simple steps.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 divide-y divide-border/50 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-          {STEPS.map((step) => (
-            <div
-              key={step.number}
-              className="flex flex-col gap-4 py-10 first:pt-0 last:pb-0 lg:px-10 lg:py-0 first:lg:pl-0 last:lg:pr-0"
-            >
-              <span className="font-mono text-sm text-muted-foreground">
-                {step.number}
-              </span>
-              <h3 className="text-base font-semibold">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {step.description}
-              </p>
-            </div>
+    <section id="how-it-works" className="scroll-mt-16 border-t bg-muted">
+      <div className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
+        <h2 className="text-display-lg">How it works</h2>
+        <p className="mt-4 text-muted-foreground">Get up and running in three simple steps.</p>
+        <ol className="mt-14 grid gap-10 lg:grid-cols-3 lg:gap-12">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="border-t border-foreground/20 pt-6">
+              <span aria-hidden="true" className="font-heading text-5xl leading-none font-medium text-primary">{index + 1}</span>
+              <h3 className="mt-6 font-heading text-2xl font-medium tracking-[-0.01em]">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

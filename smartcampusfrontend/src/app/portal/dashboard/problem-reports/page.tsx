@@ -6,6 +6,7 @@ import { ReportList } from "@/components/ProblemReport/report-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useProblemClassrooms, useProblemReportActions } from "@/hooks/use-problem-reports";
 import { ApiError } from "@/lib/api/client";
@@ -31,17 +32,17 @@ export default function MemberProblemReportsPage() {
 
   return <main className="flex flex-1 flex-col gap-6 p-6">
     <div><h2 className="text-display-sm">Problem reports</h2><p className="mt-1 text-sm text-muted-foreground">Report a classroom issue and follow its progress.</p></div>
-    <Card><CardHeader><CardTitle>Report a problem</CardTitle></CardHeader><CardContent>
+    <Card className="max-w-3xl"><CardHeader><CardTitle>Report a problem</CardTitle></CardHeader><CardContent>
       <form onSubmit={submit} className="grid max-w-2xl gap-4">
         <div className="grid gap-2"><Label htmlFor="report-room">Classroom</Label>
-          <select id="report-room" className="h-10 rounded-md border bg-background px-3 text-sm" value={classroomId} onChange={event => setClassroomId(event.target.value)} required disabled={rooms.isPending || rooms.isError || create.isPending}>
+          <NativeSelect id="report-room" value={classroomId} onChange={event => setClassroomId(event.target.value)} required disabled={rooms.isPending || rooms.isError || create.isPending}>
             <option value="">{rooms.isPending ? "Loading classrooms…" : "Select a classroom"}</option>
             {rooms.data?.map(room => <option key={room.id} value={room.id}>{room.name} — {room.department}</option>)}
-          </select>
+          </NativeSelect>
           {rooms.isError && <div role="alert" className="flex items-center gap-2 text-sm">Could not load classrooms. <Button type="button" size="sm" variant="outline" onClick={() => rooms.refetch()}>Try again</Button></div>}
           {rooms.data?.length === 0 && <p className="text-sm text-muted-foreground">No classrooms are available to report.</p>}
         </div>
-        <div className="grid gap-2"><Label htmlFor="report-category">Category</Label><select id="report-category" className="h-10 rounded-md border bg-background px-3 text-sm" value={category} onChange={event => setCategory(event.target.value as ProblemCategory)}><option value="EQUIPMENT">Equipment</option><option value="CLEANLINESS">Cleanliness</option><option value="NETWORK">Network</option><option value="OTHER">Other</option></select></div>
+        <div className="grid gap-2"><Label htmlFor="report-category">Category</Label><NativeSelect id="report-category" value={category} onChange={event => setCategory(event.target.value as ProblemCategory)}><option value="EQUIPMENT">Equipment</option><option value="CLEANLINESS">Cleanliness</option><option value="NETWORK">Network</option><option value="OTHER">Other</option></NativeSelect></div>
         <div className="grid gap-2"><Label htmlFor="report-description">Description</Label><Textarea id="report-description" value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} required rows={4} placeholder="Describe the issue" /><p className="text-xs text-muted-foreground">{description.length}/2000 characters</p></div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div><Button type="submit" disabled={create.isPending || rooms.isPending || rooms.isError || !rooms.data?.length}>{create.isPending ? "Submitting…" : "Submit report"}</Button></div>

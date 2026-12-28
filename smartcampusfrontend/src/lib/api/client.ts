@@ -49,6 +49,8 @@ export function classifyError(error: ApiError): string {
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   params?: Record<string, string | number | boolean | undefined>;
+  /** How to read a successful response; errors are always JSON. Defaults to "json". */
+  responseType?: "json" | "text";
 };
 
 // ─── Core client ─────────────────────────────────────────────────────────────
@@ -59,7 +61,7 @@ async function request<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { body, params, headers, ...rest } = options;
+  const { body, params, headers, responseType = "json", ...rest } = options;
 
   // Build URL with query params
   const url = new URL(`${API_BASE_URL}${endpoint}`);
@@ -132,6 +134,10 @@ async function request<T>(
   // Handle no-content responses
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  if (response.ok && responseType === "text") {
+    return (await response.text()) as T;
   }
 
   const data = await response.json().catch(() => null);

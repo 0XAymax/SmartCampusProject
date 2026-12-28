@@ -33,6 +33,14 @@ public class ProblemReportService {
                 .map(ProblemReportResponse::from).toList();
     }
 
+    public List<ClassroomProblemResponse> unresolvedForClassroom(UUID classroomId) {
+        if (!classrooms.existsById(classroomId)) {
+            throw new ClassroomNotFoundException(classroomId);
+        }
+        return reports.findByClassroom_IdAndStatusNotOrderByCreatedAtDescIdDesc(classroomId, ProblemStatus.RESOLVED).stream()
+                .map(ClassroomProblemResponse::from).toList();
+    }
+
     public List<ProblemReportResponse> all() {
         return reports.findAllByOrderByCreatedAtDescIdDesc().stream().map(ProblemReportResponse::from).toList();
     }

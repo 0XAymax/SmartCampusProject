@@ -24,7 +24,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { EquipmentSelect } from "@/components/Classroom/equipment-select";
 import {
+  CLASSROOM_EQUIPMENT,
   CLASSROOM_TYPES,
   CLASSROOM_TYPE_LABELS,
   type Classroom,
@@ -36,6 +38,7 @@ const classroomSchema = z.object({
   department: z.string().min(1, "Department is required").max(100),
   type: z.enum(CLASSROOM_TYPES),
   description: z.string().max(1000),
+  equipment: z.array(z.enum(CLASSROOM_EQUIPMENT)),
   capacity: z.number().int().positive("Capacity must be a positive number"),
 });
 
@@ -73,6 +76,7 @@ export function ClassroomFormDialog({
       type: "REGULAR",
       capacity: 30,
       description: "",
+      equipment: [],
     },
   });
 
@@ -85,14 +89,16 @@ export function ClassroomFormDialog({
           type: classroom.type,
           capacity: classroom.capacity,
           description: classroom.description ?? "",
+          equipment: classroom.equipment,
         });
       } else {
-        reset({ name: "", department: "", type: "REGULAR", capacity: 30, description: "" });
+        reset({ name: "", department: "", type: "REGULAR", capacity: 30, description: "", equipment: [] });
       }
     }
   }, [open, classroom, reset]);
 
   const selectedType = watch("type");
+  const selectedEquipment = watch("equipment");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -182,6 +188,15 @@ export function ClassroomFormDialog({
                 </p>
               )}
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="equipment">Equipment (optional)</Label>
+            <EquipmentSelect
+              id="equipment"
+              value={selectedEquipment}
+              onChange={(equipment) => setValue("equipment", equipment, { shouldDirty: true })}
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">

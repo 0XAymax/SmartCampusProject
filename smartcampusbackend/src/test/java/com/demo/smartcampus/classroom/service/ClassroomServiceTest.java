@@ -2,6 +2,7 @@ package com.demo.smartcampus.classroom.service;
 
 import com.demo.smartcampus.classroom.dto.ClassroomRequest;
 import com.demo.smartcampus.classroom.entity.Classroom;
+import com.demo.smartcampus.classroom.entity.ClassroomEquipment;
 import com.demo.smartcampus.classroom.entity.ClassroomType;
 import com.demo.smartcampus.classroom.repository.ClassroomRepository;
 import com.demo.smartcampus.common.exception.ClassroomNotFoundException;
@@ -51,6 +52,8 @@ class ClassroomServiceTest {
         Authentication authentication = authentication(admin);
         ClassroomRequest request = request(" F11 ", " IT ", ClassroomType.REGULAR, 40);
         request.setDescription("  Projector and whiteboard; suitable for lectures.  ");
+        request.setEquipment(List.of(
+                ClassroomEquipment.PROJECTOR, ClassroomEquipment.WHITEBOARD, ClassroomEquipment.PROJECTOR));
         when(userService.findByEmail(admin.getEmail())).thenReturn(Optional.of(admin));
         when(classroomRepository.save(any(Classroom.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -61,6 +64,7 @@ class ClassroomServiceTest {
         assertEquals(ClassroomType.REGULAR, classroom.getType());
         assertEquals(40, classroom.getCapacity());
         assertEquals("Projector and whiteboard; suitable for lectures.", classroom.getDescription());
+        assertEquals(List.of(ClassroomEquipment.PROJECTOR, ClassroomEquipment.WHITEBOARD), classroom.getEquipment());
         assertSame(admin, classroom.getCreatedBy());
     }
 
@@ -118,6 +122,7 @@ class ClassroomServiceTest {
 
         ClassroomRequest request = request("L02", "CS", ClassroomType.LAB, 24);
         request.setDescription("  Computers and lab benches.  ");
+        request.setEquipment(List.of(ClassroomEquipment.COMPUTERS));
         Classroom updated = classroomService.update(id, request);
 
         assertEquals("L02", updated.getName());
@@ -125,8 +130,22 @@ class ClassroomServiceTest {
         assertEquals(ClassroomType.LAB, updated.getType());
         assertEquals(24, updated.getCapacity());
         assertEquals("Computers and lab benches.", updated.getDescription());
+        assertEquals(List.of(ClassroomEquipment.COMPUTERS), updated.getEquipment());
         assertSame(admin, updated.getCreatedBy());
         verify(classroomRepository).save(classroom);
+    }
+
+    @Test
+    void shouldClearEquipmentWhenOmittedFromUpdate() {
+        UUID id = UUID.randomUUID();
+        Classroom classroom = new Classroom("F11", "IT", ClassroomType.REGULAR, 40, user(UserRole.ADMINISTRATOR));
+        classroom.setEquipment(List.of(ClassroomEquipment.PROJECTOR));
+        when(classroomRepository.findById(id)).thenReturn(Optional.of(classroom));
+        when(classroomRepository.save(classroom)).thenReturn(classroom);
+
+        Classroom updated = classroomService.update(id, request("F11", "IT", ClassroomType.REGULAR, 40));
+
+        assertEquals(List.of(), updated.getEquipment());
     }
 
     @Test

@@ -5,8 +5,13 @@ import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { userService } from "@/services/user.service";
 import { logout } from "@/lib/auth/logout";
+
+function GuardLoading({ children }: { children: React.ReactNode }) {
+  return <p className="flex min-h-svh items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><Spinner />{children}</p>;
+}
 
 export function DashboardGuard({ children, audience = "admin" }: { children: React.ReactNode; audience?: "admin" | "member" }) {
   const router = useRouter();
@@ -30,12 +35,12 @@ export function DashboardGuard({ children, audience = "admin" }: { children: Rea
     }
   }, [user, isFetching, isError, router, audience]);
 
-  if (status === "unauthenticated") return <div className="space-y-4 p-6"><p>Your session has ended.</p><Button onClick={() => signOut({ callbackUrl: "/sign-in" })}>Sign in again</Button></div>;
-  if (status === "loading" || isPending || isFetching) return <p className="p-6">Loading account…</p>;
-  if (isError || !user) return <div className="space-y-4 p-6"><p>Could not load your account.</p><Button onClick={() => refetch()}>Try again</Button><Button variant="outline" onClick={() => logout(queryClient)}>Sign out</Button></div>;
-  if (user.mustChangePassword) return <p className="p-6">Loading account…</p>;
-  if (user.role === "PENDING") return <div className="space-y-4 p-6"><p>Your account is awaiting a role assignment. Contact an administrator.</p><Button variant="outline" onClick={() => logout(queryClient)}>Sign out</Button></div>;
+  if (status === "unauthenticated") return <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center"><p>Your session has ended.</p><Button onClick={() => signOut({ callbackUrl: "/sign-in" })}>Sign in again</Button></div>;
+  if (status === "loading" || isPending || isFetching) return <GuardLoading>Loading account…</GuardLoading>;
+  if (isError || !user) return <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center"><p>Could not load your account.</p><Button onClick={() => refetch()}>Try again</Button><Button variant="outline" onClick={() => logout(queryClient)}>Sign out</Button></div>;
+  if (user.mustChangePassword) return <GuardLoading>Loading account…</GuardLoading>;
+  if (user.role === "PENDING") return <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center"><p>Your account is awaiting a role assignment. Contact an administrator.</p><Button variant="outline" onClick={() => logout(queryClient)}>Sign out</Button></div>;
   const isAdmin = user.role === "ADMINISTRATOR" || user.role === "SUPERADMIN";
-  if ((audience === "admin") !== isAdmin) return <p className="p-6">Opening your dashboard…</p>;
+  if ((audience === "admin") !== isAdmin) return <GuardLoading>Opening your dashboard…</GuardLoading>;
   return children;
 }

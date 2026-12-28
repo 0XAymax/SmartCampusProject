@@ -20,7 +20,7 @@ test("the report form validates input and submits the selected classroom and cat
     "@/lib/api/client": { ApiError: class ApiError extends Error {} },
     "@/components/ui/button": { Button: "Button" },
     "@/components/ui/card": { Card: "Card", CardContent: "CardContent", CardHeader: "CardHeader", CardTitle: "CardTitle" },
-    "@/components/ui/label": { Label: "Label" }, "@/components/ui/textarea": { Textarea: "Textarea" },
+    "@/components/ui/label": { Label: "Label" }, "@/components/ui/native-select": { NativeSelect: "NativeSelect" }, "@/components/ui/textarea": { Textarea: "Textarea" },
   };
   const source = readFileSync(new URL("../src/app/portal/dashboard/problem-reports/page.tsx", import.meta.url), "utf8");
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;

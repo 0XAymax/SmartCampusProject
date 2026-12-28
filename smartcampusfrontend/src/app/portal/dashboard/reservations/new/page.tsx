@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
+import { ClassroomDetails } from "@/components/Reservation/classroom-details";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,8 +19,8 @@ import { usePersonalActions, useReservationOptions } from "@/hooks/use-personal-
 import { useCurrentTime } from "@/hooks/use-current-time";
 import { availabilityWindow } from "@/lib/reservations/availability";
 import { ApiError } from "@/lib/api/client";
-import { CLASSROOM_TYPE_LABELS } from "@/lib/types/classroom.types";
-import type { ReservationAttendeeOption, ReservationType } from "@/lib/types/reservation.types";
+import { CLASSROOM_EQUIPMENT_LABELS, CLASSROOM_TYPE_LABELS } from "@/lib/types/classroom.types";
+import type { ReservationAttendeeOption, ReservationClassroomOption, ReservationType } from "@/lib/types/reservation.types";
 
 export default function NewReservationPage() {
   const router = useRouter();
@@ -60,6 +61,11 @@ export default function NewReservationPage() {
   }, [options.attendees.data]);
   const visibleAttendees = options.attendees.data?.filter(person =>
     person.fullName.toLocaleLowerCase().includes(attendeeSearch.trim().toLocaleLowerCase()));
+
+  function classroomLabel(room: ReservationClassroomOption) {
+    const key = `${room.name}\u0000${room.department}\u0000${room.type}\u0000${room.capacity}`.toLocaleLowerCase();
+    return `${room.name} · ${room.department} · ${CLASSROOM_TYPE_LABELS[room.type]} · ${room.capacity} seats${(roomNameCounts.get(key) ?? 0) > 1 ? ` · ${room.id}` : ""}`;
+  }
 
   function attendeeLabel(person: ReservationAttendeeOption) {
     const role = person.role === "TEACHER" ? "Teacher" : "Student";
@@ -105,14 +111,14 @@ export default function NewReservationPage() {
         <p className="text-xs text-muted-foreground">Enter times in your device&apos;s local time.</p>
         <div className="space-y-1.5"><Label htmlFor="classroom">Classroom</Label>
           <Select value={classroomId} onValueChange={setClassroomId} disabled={!roomsReady || !options.classrooms.data?.length || create.isPending}>
-            <SelectTrigger id="classroom" className="w-full"><SelectValue placeholder={options.classrooms.isFetching ? "Checking availability…" : "Select a classroom"} /></SelectTrigger>
-            <SelectContent>{roomsReady && options.classrooms.data?.map(room => {
-              const key = `${room.name}\u0000${room.department}\u0000${room.type}\u0000${room.capacity}`.toLocaleLowerCase();
-              return <SelectItem key={room.id} value={room.id}>{room.name} · {room.department} · {CLASSROOM_TYPE_LABELS[room.type]} · {room.capacity} seats{(roomNameCounts.get(key) ?? 0) > 1 && ` · ${room.id}`}</SelectItem>;
-            })}</SelectContent>
+            <SelectTrigger id="classroom" className="w-full"><SelectValue placeholder={options.classrooms.isFetching ? "Checking availability…" : "Select a classroom"}>{selectedClassroom && classroomLabel(selectedClassroom)}</SelectValue></SelectTrigger>
+            <SelectContent>{roomsReady && options.classrooms.data?.map(room =>
+              <SelectItem key={room.id} value={room.id} textValue={room.name}><span className="flex flex-col"><span>{classroomLabel(room)}</span><span className="text-xs text-muted-foreground">{room.equipment.map(item => CLASSROOM_EQUIPMENT_LABELS[item]).join(", ") || "No equipment listed"}</span></span></SelectItem>
+            )}</SelectContent>
           </Select>
           {window.kind !== "ready" ? <p className="text-xs text-muted-foreground">{window.message}</p> : options.classrooms.isFetching ? <p role="status" className="text-xs text-muted-foreground">Checking classroom availability…</p> : options.classrooms.isError ? <div role="alert" className="flex items-center gap-2 text-xs text-destructive"><span>Could not check classroom availability.</span><Button type="button" variant="outline" size="sm" onClick={() => options.classrooms.refetch()}>Retry</Button></div> : options.classrooms.data?.length === 0 ? <p className="text-xs text-muted-foreground">No classrooms allowed for your role are available for this time. Try another time.</p> : null}
           <p className="text-xs text-muted-foreground">Availability reflects existing reservations only; course and exam schedules are not included. Availability is checked again when you submit.</p>
+          {selectedClassroom && <ClassroomDetails key={selectedClassroom.id} classroom={selectedClassroom} />}
         </div>
         <div className="space-y-1.5"><Label htmlFor="reservation-type">Reservation type</Label>
           <Select value={reservationType} onValueChange={value => { setReservationType(value as typeof reservationType); setClubId(""); }} disabled={create.isPending}>

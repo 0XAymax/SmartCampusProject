@@ -24,6 +24,16 @@ export function useProblemClassrooms() {
   });
 }
 
+export function useClassroomProblems(classroomId: string) {
+  const { data: session, status } = useSession();
+  return useQuery({
+    queryKey: ["problem-reports", "classroom", classroomId, session?.user?.email],
+    queryFn: () => problemReportService.unresolvedForClassroom(classroomId),
+    enabled: status === "authenticated" && Boolean(session?.user?.email) && !!classroomId,
+    staleTime: 0, refetchOnWindowFocus: true,
+  });
+}
+
 export function useProblemReportActions() {
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: ["problem-reports"] });

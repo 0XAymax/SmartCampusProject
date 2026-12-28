@@ -46,7 +46,7 @@ export function MoveReservationDialog({ reservation, onClose }: { reservation: R
   }
 
   return <Dialog open onOpenChange={open => { if (!open && !move.isPending) onClose(); }}>
-    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg" overlayClassName="bg-black/40 supports-backdrop-filter:backdrop-blur-none" showCloseButton={!move.isPending}><DialogHeader><DialogTitle>Move reservation</DialogTitle><DialogDescription>Choose a room and time. Existing invitation responses are kept. The new schedule must satisfy booking rules.</DialogDescription></DialogHeader>
+    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg" overlayClassName="bg-foreground/40 supports-backdrop-filter:backdrop-blur-none" showCloseButton={!move.isPending}><DialogHeader><DialogTitle>Move reservation</DialogTitle><DialogDescription>Choose a room and time. Existing invitation responses are kept. The new schedule must satisfy booking rules.</DialogDescription></DialogHeader>
       <form onSubmit={submit} className="min-w-0 space-y-4">
         <div className="space-y-2"><Label htmlFor="move-classroom">Classroom</Label>
           <Select value={classroomId} onValueChange={setClassroomId} disabled={move.isPending || classrooms.isPending || classrooms.isError}>

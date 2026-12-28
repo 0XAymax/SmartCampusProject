@@ -43,22 +43,22 @@ export default function SignInPage() {
     <div className="w-full max-w-sm">
       {/* Heading */}
       <div className="mb-8 space-y-1.5">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Sign in to SmartCampus
+        <h1 className="text-display-sm">
+          Welcome back
         </h1>
         <p className="text-sm text-muted-foreground">
-          Welcome back! Enter your credentials to continue.
+          Sign in to SmartCampus with your campus account.
         </p>
       </div>
 
       {/* Credentials form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-xs font-medium text-foreground">
+          <Label htmlFor="email">
             Email address
           </Label>
           <div className="relative">
-            <Mail className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="email"
               type="email"
@@ -67,7 +67,7 @@ export default function SignInPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-9 pl-8 text-sm"
+              className="h-10 pl-9"
             />
           </div>
         </div>
@@ -75,12 +75,12 @@ export default function SignInPage() {
         <div className="space-y-1.5">
           <Label
             htmlFor="password"
-            className="text-xs font-medium text-foreground"
+            
           >
             Password
           </Label>
           <div className="relative">
-            <Lock className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="password"
               type="password"
@@ -89,13 +89,13 @@ export default function SignInPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-9 pl-8 text-sm"
+              className="h-10 pl-9"
             />
           </div>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground">
+          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -103,7 +103,7 @@ export default function SignInPage() {
         <Button
           type="submit"
           disabled={loading}
-          className="h-9 w-full"
+          size="lg" className="w-full"
         >
           {loading ? (
             <>
@@ -116,7 +116,7 @@ export default function SignInPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-muted-foreground">
+      <p className="mt-6 text-sm text-muted-foreground">
         Need an account? Contact your administrator.
       </p>
     </div>

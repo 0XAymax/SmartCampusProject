@@ -1,10 +1,13 @@
 package com.demo.smartcampus.classroom.dto;
 
+import com.demo.smartcampus.classroom.entity.ClassroomEquipment;
 import com.demo.smartcampus.classroom.entity.ClassroomType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+
+import java.util.List;
 
 public class ClassroomRequest {
 
@@ -24,6 +27,8 @@ public class ClassroomRequest {
 
     @Size(max = 1000, message = "Description must not exceed 1000 characters")
     private String description;
+
+    private List<@NotNull(message = "Equipment must not contain null values") ClassroomEquipment> equipment;
 
     public String getName() {
         return name;
@@ -63,5 +68,13 @@ public class ClassroomRequest {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<ClassroomEquipment> getEquipment() {
+        return equipment;
+    }
+
+    public void setEquipment(List<ClassroomEquipment> equipment) {
+        this.equipment = equipment;
     }
 }

@@ -25,6 +25,12 @@ public class ProblemReportController {
     @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
     public List<ProblemReportService.ClassroomOption> classrooms() { return reports.classrooms(); }
 
+    @GetMapping("/classrooms/{classroomId}/unresolved")
+    @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
+    public List<ClassroomProblemResponse> unresolvedForClassroom(@PathVariable UUID classroomId) {
+        return reports.unresolvedForClassroom(classroomId);
+    }
+
     @GetMapping("/mine")
     @PreAuthorize("hasAnyRole('STUDENT', 'TEACHER')")
     public List<ProblemReportResponse> mine(Authentication auth) { return reports.mine(auth.getName()); }

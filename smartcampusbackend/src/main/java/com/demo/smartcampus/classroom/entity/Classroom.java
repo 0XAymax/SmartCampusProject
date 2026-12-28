@@ -14,8 +14,12 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -42,6 +46,10 @@ public class Classroom {
 
     @Column(name = "description", length = 1000)
     private String description;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "equipment", nullable = false)
+    private List<ClassroomEquipment> equipment = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", updatable = false)
@@ -139,6 +147,14 @@ public class Classroom {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<ClassroomEquipment> getEquipment() {
+        return List.copyOf(equipment);
+    }
+
+    public void setEquipment(List<ClassroomEquipment> equipment) {
+        this.equipment = new ArrayList<>(equipment);
     }
 
     public User getCreatedBy() {

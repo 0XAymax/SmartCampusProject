@@ -1,4 +1,4 @@
-import type { ClassroomType } from "@/lib/types/classroom.types";
+import type { ClassroomEquipment, ClassroomType } from "@/lib/types/classroom.types";
 
 export type ReservationStatus = "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type ReservationType = "COURSE" | "EXAM" | "STUDY" | "CLUB_MEETING" | "EVENT";
@@ -74,6 +74,7 @@ export interface ReservationClassroomOption {
   department: string;
   type: ClassroomType;
   capacity: number;
+  equipment: ClassroomEquipment[];
 }
 
 export interface ReservationAttendeeOption {

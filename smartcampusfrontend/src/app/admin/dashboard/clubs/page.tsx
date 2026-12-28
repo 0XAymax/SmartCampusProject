@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -40,8 +41,8 @@ export default function ClubsPage() {
   const eligible = users.data?.filter(user => user.role === "STUDENT" && (user.enabled || user.id === editing?.managerId)) ?? [];
   return <main className="flex flex-1 flex-col gap-6 p-6">
     <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-display-sm">Clubs</h2><p className="mt-1 text-sm text-muted-foreground">Manage clubs and assign student managers.</p></div><Button onClick={() => show(null)}>Add club</Button></div>
-    {clubs.isPending ? <p>Loading clubs…</p> : clubs.isError ? <div role="alert"><p>Could not load clubs.</p><Button variant="outline" onClick={() => clubs.refetch()}>Retry</Button></div> : <div className="rounded-lg border"><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Manager</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader><TableBody>
-      {clubs.data.length ? clubs.data.map(club => <TableRow key={club.id}><TableCell>{club.name}</TableCell><TableCell>{club.managerName ?? "Unassigned"}</TableCell><TableCell>{club.active ? "Active" : "Inactive"}</TableCell><TableCell><Button variant="outline" size="sm" onClick={() => show(club)}>Edit</Button></TableCell></TableRow>) : <TableRow><TableCell colSpan={4}>No clubs yet.</TableCell></TableRow>}
+    {clubs.isPending ? <p>Loading clubs…</p> : clubs.isError ? <div role="alert"><p>Could not load clubs.</p><Button variant="outline" onClick={() => clubs.refetch()}>Retry</Button></div> : <div className="rounded-xl border"><Table><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Manager</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader><TableBody>
+      {clubs.data.length ? clubs.data.map(club => <TableRow key={club.id}><TableCell className="font-medium">{club.name}</TableCell><TableCell>{club.managerName ?? "Unassigned"}</TableCell><TableCell><Badge variant={club.active ? "success" : "outline"}>{club.active ? "Active" : "Inactive"}</Badge></TableCell><TableCell><Button variant="outline" size="sm" onClick={() => show(club)}>Edit</Button></TableCell></TableRow>) : <TableRow><TableCell colSpan={4}>No clubs yet.</TableCell></TableRow>}
     </TableBody></Table></div>}
     <Dialog open={open} onOpenChange={value => { if (!save.isPending) setOpen(value); }}><DialogContent><DialogHeader><DialogTitle>{editing ? "Edit club" : "Add club"}</DialogTitle><DialogDescription>Only students can manage clubs. Inactive clubs cannot make new reservations.</DialogDescription></DialogHeader>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (form.name.trim()) save.mutate({ ...form, name: form.name.trim() }); }}>

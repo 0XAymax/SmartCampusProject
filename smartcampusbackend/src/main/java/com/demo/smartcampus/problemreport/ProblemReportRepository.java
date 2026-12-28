@@ -10,4 +10,5 @@ public interface ProblemReportRepository extends JpaRepository<ProblemReport, UU
     List<ProblemReport> findAllByOrderByCreatedAtDescIdDesc();
     @EntityGraph(attributePaths = {"classroom", "reporter"})
     List<ProblemReport> findByReporter_IdOrderByCreatedAtDescIdDesc(UUID reporterId);
+    List<ProblemReport> findByClassroom_IdAndStatusNotOrderByCreatedAtDescIdDesc(UUID classroomId, ProblemStatus status);
 }

@@ -3,6 +3,7 @@ package com.demo.smartcampus.classroom.controller;
 import com.demo.smartcampus.classroom.dto.ClassroomRequest;
 import com.demo.smartcampus.classroom.dto.ClassroomResponse;
 import com.demo.smartcampus.classroom.entity.Classroom;
+import com.demo.smartcampus.classroom.entity.ClassroomEquipment;
 import com.demo.smartcampus.classroom.entity.ClassroomType;
 import com.demo.smartcampus.classroom.service.ClassroomService;
 import com.demo.smartcampus.user.entity.User;
@@ -80,12 +81,14 @@ class ClassroomControllerTest {
         UUID id = UUID.randomUUID();
         Classroom classroom = classroom();
         classroom.setDescription("Projector, whiteboard; suitable for lectures.");
+        classroom.setEquipment(List.of(ClassroomEquipment.PROJECTOR));
         when(classroomService.findById(id)).thenReturn(classroom);
 
         ClassroomResponse response = classroomController.findById(id);
 
         assertEquals(classroom.getId(), response.getId());
         assertEquals(classroom.getDescription(), response.getDescription());
+        assertEquals(List.of(ClassroomEquipment.PROJECTOR), response.getEquipment());
         verify(classroomService).findById(id);
     }
 

@@ -51,7 +51,7 @@ export default function ChangePasswordPage() {
   }
 
   return <div className="w-full max-w-sm">
-    <h1 className="text-xl font-semibold">Change your password</h1>
+    <h1 className="text-display-sm">Change your password</h1>
     <p className="mt-2 text-sm text-muted-foreground">If you received a temporary password, change it before continuing.</p>
     <form onSubmit={submit} className="mt-6 space-y-4">
       <div className="space-y-1.5"><Label htmlFor="currentPassword">Current password</Label><Input id="currentPassword" type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} /></div>
