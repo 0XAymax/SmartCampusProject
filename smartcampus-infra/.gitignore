@@ -1,0 +1,19 @@
+.env
+.vault_pass
+ansible/inventaire/hosts.ini
+.terraform
+terraform.tfstate
+terraform.tfstate.backup
+# Terraform working directories and state
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/crash.log
+**/crash.*.log
+**/override.tf
+**/override.tf.json
+**/*_override.tf
+**/*_override.tf.json
+**/*.tfvars
+!**/*.tfvars.example

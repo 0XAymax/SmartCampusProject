@@ -1,0 +1,385 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   @theme inline — maps design-system tokens → Tailwind utilities
+   ============================================================ */
+@theme inline {
+  /* Semantic colors (shadcn / radix-nova) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-flux-cyan: var(--flux-cyan);
+
+  /* Border radius — explicit DS token values (not calc-based)
+     rounded-sm  → ds-radius-xs  (4 px)
+     rounded-md  → ds-radius-sm  (6 px)   ← base UI
+     rounded-lg  → ds-radius-md  (8 px)
+     rounded-xl  → ds-radius-lg  (12 px)
+     rounded-2xl → ds-radius-xl  (16 px)
+     rounded-3xl → ds-radius-pill-sm (64 px)
+     rounded-full → ds-radius-full (9999 px)             */
+  --radius-sm: var(--ds-radius-xs);
+  --radius-md: var(--ds-radius-sm);
+  --radius-lg: var(--ds-radius-md);
+  --radius-xl: var(--ds-radius-lg);
+  --radius-2xl: var(--ds-radius-xl);
+  --radius-3xl: var(--ds-radius-pill-sm);
+  --radius-full: var(--ds-radius-full);
+
+  /* Typography — sans + mono fonts */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-heading: var(--font-geist-sans);
+
+  /* Typography scale — font sizes exposed as Tailwind text-* utilities */
+  --text-display-xl: var(--ds-text-display-xl);
+  --text-display-lg: var(--ds-text-display-lg);
+  --text-display-md: var(--ds-text-display-md);
+  --text-display-sm: var(--ds-text-display-sm);
+  --text-body-lg: var(--ds-text-body-lg);
+  --text-body-md: var(--ds-text-body-md);
+  --text-body-sm: var(--ds-text-body-sm);
+  --text-caption: var(--ds-text-caption);
+  --text-code: var(--ds-text-code);
+  --text-button-md: var(--ds-text-button-md);
+  --text-button-lg: var(--ds-text-button-lg);
+
+  /* Elevation shadows — use shadow-elevation-{0-5} utilities */
+  --shadow-elevation-0: var(--ds-shadow-elevation-0);
+  --shadow-elevation-1: var(--ds-shadow-elevation-1);
+  --shadow-elevation-2: var(--ds-shadow-elevation-2);
+  --shadow-elevation-3: var(--ds-shadow-elevation-3);
+  --shadow-elevation-4: var(--ds-shadow-elevation-4);
+  --shadow-elevation-5: var(--ds-shadow-elevation-5);
+}
+
+/* ============================================================
+   :root — design-system tokens + light-mode semantic values
+   ============================================================ */
+:root {
+  /* --- Brand accent ---------------------------------------- */
+  --flux-cyan: #06b6d4;
+
+  /* --- Gray scale (Vercel-inspired neutral palette) --------- */
+  --ds-gray-100: oklch(0.096 0 0);   /* #0a0a0a — near-black   */
+  --ds-gray-200: oklch(0.135 0 0);   /* #111111 — panel surface */
+  --ds-gray-300: oklch(0.157 0 0);   /* #171717 — elevated      */
+  --ds-gray-400: oklch(0.183 0 0);   /* #1c1c1c — hover bg      */
+  --ds-gray-500: oklch(0.252 0 0);   /* #2e2e2e — subtle border */
+  --ds-gray-600: oklch(0.338 0 0);   /* #444444 — active state  */
+  --ds-gray-700: oklch(0.481 0 0);   /* #666666 — placeholder   */
+  --ds-gray-800: oklch(0.598 0 0);   /* #888888 — muted text    */
+  --ds-gray-900: oklch(0.726 0 0);   /* #ababab — secondary text */
+  --ds-gray-1000: oklch(0.943 0 0);  /* #ededed — near-white    */
+
+  /* --- Page layout ----------------------------------------- */
+  --ds-page-width: 87.5rem;          /* 1400 px max content width */
+
+  /* --- Border radius scale --------------------------------- */
+  --ds-radius-none: 0px;
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-xl: 16px;
+  --ds-radius-pill-sm: 64px;
+  --ds-radius-pill: 100px;
+  --ds-radius-full: 9999px;
+
+  /* Shadcn base radius (drives any remaining calc()-based refs) */
+  --radius: var(--ds-radius-sm);
+
+  /* --- Spacing scale --------------------------------------- */
+  --ds-space-xxs: 4px;
+  --ds-space-xs: 8px;
+  --ds-space-sm: 12px;
+  --ds-space-md: 16px;
+  --ds-space-lg: 24px;
+  --ds-space-xl: 32px;
+  --ds-space-2xl: 40px;
+  --ds-space-3xl: 48px;
+  --ds-space-4xl: 64px;
+  --ds-space-5xl: 96px;
+  --ds-space-6xl: 128px;
+  --ds-space-section: 192px;
+
+  /* --- Typography scale: font sizes ------------------------ */
+  --ds-text-display-xl: 3rem;        /* 48 px */
+  --ds-text-display-lg: 2rem;        /* 32 px */
+  --ds-text-display-md: 1.5rem;      /* 24 px */
+  --ds-text-display-sm: 1.25rem;     /* 20 px */
+  --ds-text-body-lg: 1.125rem;       /* 18 px */
+  --ds-text-body-md: 1rem;           /* 16 px */
+  --ds-text-body-sm: 0.875rem;       /* 14 px */
+  --ds-text-caption: 0.75rem;        /* 12 px */
+  --ds-text-code: 0.8125rem;         /* 13 px */
+  --ds-text-button-md: 0.875rem;     /* 14 px */
+  --ds-text-button-lg: 1rem;         /* 16 px */
+
+  /* --- Typography scale: line heights ---------------------- */
+  --ds-leading-display-xl: 3rem;     /* 48 px */
+  --ds-leading-display-lg: 2.5rem;   /* 40 px */
+  --ds-leading-display-md: 2rem;     /* 32 px */
+  --ds-leading-display-sm: 1.75rem;  /* 28 px */
+  --ds-leading-body-lg: 1.75rem;     /* 28 px */
+  --ds-leading-body-md: 1.5rem;      /* 24 px */
+  --ds-leading-body-sm: 1.25rem;     /* 20 px */
+  --ds-leading-caption: 1rem;        /* 16 px */
+  --ds-leading-code: 1.25rem;        /* 20 px */
+  --ds-leading-button-md: 1.25rem;   /* 20 px */
+  --ds-leading-button-lg: 1.5rem;    /* 24 px */
+
+  /* --- Typography scale: letter spacings ------------------- */
+  --ds-tracking-display-xl: -0.05em;   /* -2.4 px at 48 px */
+  --ds-tracking-display-lg: -0.04em;   /* -1.28 px at 32 px */
+  --ds-tracking-display-md: -0.04em;   /* -0.96 px at 24 px */
+  --ds-tracking-display-sm: -0.03em;   /* -0.6 px at 20 px */
+  --ds-tracking-body-sm: -0.02em;      /* -0.28 px at 14 px */
+  --ds-tracking-body-sm-strong: -0.02em;
+  --ds-tracking-normal: 0em;
+
+  /* --- Elevation (light mode) ------------------------------ */
+  --ds-shadow-elevation-0: none;
+  --ds-shadow-elevation-1: inset 0 0 0 1px oklch(0 0 0 / 8%);
+  --ds-shadow-elevation-2:
+    0 1px 2px oklch(0 0 0 / 8%),
+    inset 0 0 0 1px oklch(0 0 0 / 8%);
+  --ds-shadow-elevation-3:
+    0 4px 8px oklch(0 0 0 / 6%),
+    0 1px 2px oklch(0 0 0 / 8%),
+    inset 0 0 0 1px oklch(0 0 0 / 8%);
+  --ds-shadow-elevation-4:
+    0 8px 24px oklch(0 0 0 / 8%),
+    0 2px 4px oklch(0 0 0 / 6%),
+    inset 0 0 0 1px oklch(0 0 0 / 8%);
+  --ds-shadow-elevation-5:
+    0 24px 64px oklch(0 0 0 / 10%),
+    0 8px 16px oklch(0 0 0 / 8%),
+    0 1px 2px oklch(0 0 0 / 8%),
+    inset 0 0 0 1px oklch(0 0 0 / 8%);
+
+  /* --- Semantic color tokens (light mode) ------------------ */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* ============================================================
+   .dark — dark-mode overrides
+   ============================================================ */
+.dark {
+  /* Elevation shadows redefined for dark surfaces */
+  --ds-shadow-elevation-0: none;
+  --ds-shadow-elevation-1: inset 0 0 0 1px oklch(1 0 0 / 8%);
+  --ds-shadow-elevation-2:
+    0 1px 2px oklch(0 0 0 / 60%),
+    inset 0 0 0 1px oklch(1 0 0 / 8%);
+  --ds-shadow-elevation-3:
+    0 4px 8px oklch(0 0 0 / 60%),
+    0 1px 2px oklch(0 0 0 / 70%),
+    inset 0 0 0 1px oklch(1 0 0 / 8%);
+  --ds-shadow-elevation-4:
+    0 8px 24px oklch(0 0 0 / 50%),
+    0 2px 4px oklch(0 0 0 / 60%),
+    inset 0 0 0 1px oklch(1 0 0 / 8%);
+  --ds-shadow-elevation-5:
+    0 24px 64px oklch(0 0 0 / 60%),
+    0 8px 16px oklch(0 0 0 / 55%),
+    0 1px 2px oklch(0 0 0 / 70%),
+    inset 0 0 0 1px oklch(1 0 0 / 8%);
+
+  /* Semantic color tokens (dark mode) */
+  --flux-cyan: #06b6d4;
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.985 0 0);
+  /* Card surfaces: near-black panel (Vercel-style ~#111) */
+  --card: oklch(0.135 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.135 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  /* Elevated surfaces: slightly above card (~#1a1a1a) */
+  --secondary: oklch(0.183 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.183 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.183 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.183 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ============================================================
+   @layer base — global element defaults
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ============================================================
+   @layer utilities — named typography composites
+   Apply to elements that need the full token (size + leading + tracking).
+   ============================================================ */
+@layer utilities {
+  .text-display-xl {
+    font-size: var(--ds-text-display-xl);
+    line-height: var(--ds-leading-display-xl);
+    letter-spacing: var(--ds-tracking-display-xl);
+    font-weight: 600;
+  }
+  .text-display-lg {
+    font-size: var(--ds-text-display-lg);
+    line-height: var(--ds-leading-display-lg);
+    letter-spacing: var(--ds-tracking-display-lg);
+    font-weight: 600;
+  }
+  .text-display-md {
+    font-size: var(--ds-text-display-md);
+    line-height: var(--ds-leading-display-md);
+    letter-spacing: var(--ds-tracking-display-md);
+    font-weight: 600;
+  }
+  .text-display-sm {
+    font-size: var(--ds-text-display-sm);
+    line-height: var(--ds-leading-display-sm);
+    letter-spacing: var(--ds-tracking-display-sm);
+    font-weight: 600;
+  }
+  .text-body-lg {
+    font-size: var(--ds-text-body-lg);
+    line-height: var(--ds-leading-body-lg);
+    letter-spacing: var(--ds-tracking-normal);
+  }
+  .text-body-md {
+    font-size: var(--ds-text-body-md);
+    line-height: var(--ds-leading-body-md);
+    letter-spacing: var(--ds-tracking-normal);
+  }
+  .text-body-md-strong {
+    font-size: var(--ds-text-body-md);
+    line-height: var(--ds-leading-body-md);
+    letter-spacing: var(--ds-tracking-normal);
+    font-weight: 500;
+  }
+  .text-body-sm {
+    font-size: var(--ds-text-body-sm);
+    line-height: var(--ds-leading-body-sm);
+    letter-spacing: var(--ds-tracking-body-sm);
+  }
+  .text-body-sm-strong {
+    font-size: var(--ds-text-body-sm);
+    line-height: var(--ds-leading-body-sm);
+    letter-spacing: var(--ds-tracking-body-sm-strong);
+    font-weight: 500;
+  }
+  .text-caption {
+    font-size: var(--ds-text-caption);
+    line-height: var(--ds-leading-caption);
+    letter-spacing: var(--ds-tracking-normal);
+  }
+  .text-caption-mono {
+    font-family: var(--font-jetbrains-mono);
+    font-size: var(--ds-text-caption);
+    line-height: var(--ds-leading-caption);
+    letter-spacing: var(--ds-tracking-normal);
+  }
+  .text-code {
+    font-family: var(--font-jetbrains-mono);
+    font-size: var(--ds-text-code);
+    line-height: var(--ds-leading-code);
+    letter-spacing: var(--ds-tracking-normal);
+  }
+  .text-button-md {
+    font-size: var(--ds-text-button-md);
+    line-height: var(--ds-leading-button-md);
+    letter-spacing: var(--ds-tracking-normal);
+    font-weight: 500;
+  }
+  .text-button-lg {
+    font-size: var(--ds-text-button-lg);
+    line-height: var(--ds-leading-button-lg);
+    letter-spacing: var(--ds-tracking-normal);
+    font-weight: 500;
+  }
+}

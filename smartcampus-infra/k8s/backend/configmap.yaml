@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: smartcampus
+data:
+  DB_URL: "jdbc:postgresql://postgres:5432/smartcampus"
+  DB_USERNAME: "smartcampus"
+  DB_DRIVER: "org.postgresql.Driver"
+  SERVER_PORT: "8081"

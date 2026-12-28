@@ -1,0 +1,10 @@
+UPDATE users
+SET role = 'TEACHER'
+WHERE role = 'STAFF';
+
+UPDATE users
+SET role = 'ADMINISTRATOR'
+WHERE role = 'ADMIN';
+
+ALTER TABLE users
+    ADD COLUMN club_manager BOOLEAN NOT NULL DEFAULT FALSE;

@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  # Namespace
+  - namespace/namespace.yaml
+
+  # Postgres
+  - postgres/configmap.yaml
+  - postgres/service.yaml
+  - postgres/statefulset.yaml
+
+  # Backend
+  - backend/configmap.yaml
+  - backend/service.yaml
+  - backend/deployment.yaml
+
+  # Frontend
+  - frontend/configmap.yaml
+  - frontend/service.yaml
+  - frontend/deployment.yaml
+
+  # Gateway API
+  - gateway/gatewayclass.yaml
+  - gateway/gateway.yaml
+  - gateway/httproute.yaml

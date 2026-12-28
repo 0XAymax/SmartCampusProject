@@ -1,0 +1,8 @@
+package com.demo.smartcampus.reservation.exception;
+
+public class ReservationConflictException extends RuntimeException {
+
+    public ReservationConflictException(String message) {
+        super(message);
+    }
+}
