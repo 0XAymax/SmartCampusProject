@@ -21,6 +21,13 @@ public interface ReservationAttendeeRepository extends JpaRepository<Reservation
 
     List<ReservationAttendee> findByUser_IdOrderByReservation_StartTimeDesc(UUID userId);
 
+    @Query("select attendee from ReservationAttendee attendee where attendee.user.id in :userIds"
+            + " and attendee.status <> :declined and attendee.reservation.status in :statuses"
+            + " and attendee.reservation.startTime > :now")
+    List<ReservationAttendee> findUpcomingByUsers(@Param("userIds") Collection<UUID> userIds,
+            @Param("statuses") Collection<ReservationStatus> statuses, @Param("declined") InvitationStatus declined,
+            @Param("now") Instant now);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select attendee from ReservationAttendee attendee where attendee.id = :id")
     Optional<ReservationAttendee> findByIdForUpdate(@Param("id") UUID id);
@@ -36,20 +43,4 @@ public interface ReservationAttendeeRepository extends JpaRepository<Reservation
     boolean existsByUser_IdAndStatusAndReservation_StatusInAndReservation_StartTimeLessThanAndReservation_EndTimeGreaterThanAndReservation_IdNot(
             UUID userId, InvitationStatus status, Collection<ReservationStatus> activeStatuses,
             Instant end, Instant start, UUID excludedId);
-
-    @Query(value = """
-            SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time))), 0)::bigint
-            FROM reservation_attendees a
-            JOIN reservations r ON r.id = a.reservation_id
-            WHERE a.user_id = :userId
-              AND a.status = 'ACCEPTED'
-              AND r.status IN ('PENDING_APPROVAL', 'APPROVED')
-              AND r.start_time >= :weekStart
-              AND r.start_time < :weekEnd
-            """, nativeQuery = true)
-    Long sumAcceptedDurationSeconds(
-            @Param("userId") UUID userId,
-            @Param("weekStart") Instant weekStart,
-            @Param("weekEnd") Instant weekEnd
-    );
 }

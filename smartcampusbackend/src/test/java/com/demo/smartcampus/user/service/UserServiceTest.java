@@ -1,5 +1,8 @@
 package com.demo.smartcampus.user.service;
 
+import com.demo.smartcampus.reservation.exception.ReservationConflictException;
+import com.demo.smartcampus.student.Enrolment;
+import com.demo.smartcampus.student.Programme;
 import com.demo.smartcampus.user.dto.ChangePasswordRequest;
 import com.demo.smartcampus.club.ClubRepository;
 import com.demo.smartcampus.user.dto.CreateUserRequest;
@@ -15,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -50,6 +54,9 @@ class UserServiceTest {
         request.setEmail(" Alice@Example.com ");
         request.setTemporaryPassword("Temporary123");
         request.setRole(UserRole.STUDENT);
+        request.setMassarCode("x000000001");
+        request.setProgramme(Programme.GI);
+        request.setStudyYear(2);
         when(userRepository.existsByEmail("alice@example.com")).thenReturn(false);
         when(passwordEncoder.encode("Temporary123")).thenReturn("hashed-temporary-password");
         when(userRepository.saveAndFlush(any(User.class)))
@@ -61,6 +68,33 @@ class UserServiceTest {
         assertEquals(UserRole.STUDENT, created.getRole());
         assertEquals("hashed-temporary-password", created.getPasswordHash());
         assertTrue(created.isMustChangePassword());
+        assertEquals("X000000001", created.getMassarCode());
+        assertEquals(Programme.GI, created.getProgramme());
+        assertEquals(2, created.getStudyYear());
+    }
+
+    @Test
+    void studentsNeedStudiesAndTeachersCannotHaveThem() {
+        CreateUserRequest request = new CreateUserRequest();
+        request.setRole(UserRole.STUDENT);
+        request.setMassarCode("X000000001");
+        assertThrows(IllegalArgumentException.class, () -> userService.createUser(request, UserRole.ADMINISTRATOR));
+        request.setRole(UserRole.TEACHER);
+        assertThrows(IllegalArgumentException.class, () -> userService.createUser(request, UserRole.ADMINISTRATOR));
+    }
+
+    @Test
+    void anExpelledStudentCannotBeEnabledOrPromotedWithoutReEnrolment() {
+        UUID id = UUID.randomUUID();
+        User student = new User("Alice", "alice@example.com", "hash", UserRole.STUDENT);
+        student.setEnrolment(Enrolment.EXPELLED);
+        student.setEnabled(false);
+        when(userRepository.findByIdForUpdate(id)).thenReturn(Optional.of(student));
+
+        assertThrows(ReservationConflictException.class, () -> userService.setEnabled(id, true, UserRole.ADMINISTRATOR));
+        assertThrows(ReservationConflictException.class,
+                () -> userService.assignRole(id, UserRole.TEACHER, UserRole.ADMINISTRATOR));
+        assertFalse(student.isEnabled());
     }
 
     @Test

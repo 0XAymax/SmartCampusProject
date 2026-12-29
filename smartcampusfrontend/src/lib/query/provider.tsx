@@ -33,7 +33,10 @@ export function QueryProvider({
     () =>
       new QueryClient({
         mutationCache: new MutationCache({
-          onError: (error) => handleError(error),
+          // `meta.silent` is for pages that show the error themselves.
+          onError: (error, _variables, _result, mutation) => {
+            if (!mutation.meta?.silent) handleError(error);
+          },
         }),
         queryCache: new QueryCache({
           onError: (error, query) => {

@@ -8,6 +8,7 @@ import com.demo.smartcampus.classroom.entity.ClassroomType;
 import com.demo.smartcampus.reservation.dto.ReservationAttendeeOption;
 import com.demo.smartcampus.reservation.dto.ReservationClassroomOption;
 import com.demo.smartcampus.reservation.service.ReservationService;
+import com.demo.smartcampus.student.Programme;
 import com.demo.smartcampus.user.entity.UserRole;
 import com.demo.smartcampus.user.service.UserService;
 import java.util.List;
@@ -54,7 +55,7 @@ class ReservationOptionsSecurityTest {
                 new ReservationClassroomOption(classroomId, "Room A", "IT", ClassroomType.REGULAR, 20,
                                 List.of(ClassroomEquipment.PROJECTOR))));
         when(reservationService.findAttendeeOptions("teacher@example.com")).thenReturn(List.of(
-                new ReservationAttendeeOption(attendeeId, "Student Name", UserRole.STUDENT)));
+                new ReservationAttendeeOption(attendeeId, "Student Name", UserRole.STUDENT, Programme.GI, 2)));
 
         mvc.perform(get("/api/reservations/classrooms").with(user("student@example.com").roles("STUDENT")))
                 .andExpect(status().isOk())
@@ -65,6 +66,8 @@ class ReservationOptionsSecurityTest {
         mvc.perform(get("/api/reservations/attendees").with(user("teacher@example.com").roles("TEACHER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(attendeeId.toString()))
+                .andExpect(jsonPath("$[0].programme").value("GI"))
+                .andExpect(jsonPath("$[0].studyYear").value(2))
                 .andExpect(jsonPath("$[0].email").doesNotExist());
     }
 

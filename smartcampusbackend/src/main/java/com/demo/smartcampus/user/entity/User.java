@@ -1,6 +1,8 @@
 package com.demo.smartcampus.user.entity;
 
 import com.demo.smartcampus.common.util.EmailNormalizer;
+import com.demo.smartcampus.student.Enrolment;
+import com.demo.smartcampus.student.Programme;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,7 +24,8 @@ import java.util.UUID;
 @Table(
     name = "users",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uk_users_email", columnNames = "email")
+        @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_users_massar_code", columnNames = "massar_code")
     }
 )
 public class User {
@@ -54,6 +57,20 @@ public class User {
 
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword;
+
+    @Column(name = "massar_code", length = 10)
+    private String massarCode;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "programme", length = 10)
+    private Programme programme;
+
+    @Column(name = "study_year")
+    private Integer studyYear;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "enrolment", nullable = false, length = 20)
+    private Enrolment enrolment = Enrolment.ENROLLED;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -160,6 +177,36 @@ public class User {
 
     public void setMustChangePassword(boolean mustChangePassword) {
         this.mustChangePassword = mustChangePassword;
+    }
+
+    public String getMassarCode() {
+        return massarCode;
+    }
+
+    public Programme getProgramme() {
+        return programme;
+    }
+
+    public Integer getStudyYear() {
+        return studyYear;
+    }
+
+    /** Sets the studies of a student. A student who left may have no programme. */
+    public void setStudies(String massarCode, Programme programme, Integer studyYear) {
+        if ((programme == null) != (studyYear == null) || (programme != null && !programme.hasYear(studyYear))) {
+            throw new IllegalArgumentException(programme + " has no year " + studyYear);
+        }
+        this.massarCode = massarCode;
+        this.programme = programme;
+        this.studyYear = studyYear;
+    }
+
+    public Enrolment getEnrolment() {
+        return enrolment;
+    }
+
+    public void setEnrolment(Enrolment enrolment) {
+        this.enrolment = enrolment;
     }
 
     public Instant getCreatedAt() {

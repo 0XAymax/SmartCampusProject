@@ -1,3 +1,4 @@
+import type { Programme } from "@/lib/students/studies";
 import type { ClassroomEquipment, ClassroomType } from "@/lib/types/classroom.types";
 
 export type ReservationStatus = "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED";
@@ -81,4 +82,7 @@ export interface ReservationAttendeeOption {
   id: string;
   fullName: string;
   role: "STUDENT" | "TEACHER";
+  /** Only sent to teachers. */
+  programme: Programme | null;
+  studyYear: number | null;
 }

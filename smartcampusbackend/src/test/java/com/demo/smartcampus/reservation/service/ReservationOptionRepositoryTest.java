@@ -51,7 +51,7 @@ class ReservationOptionRepositoryTest {
     private EntityManager entityManager;
 
     @Test
-    void returnsOnlyEnabledEligibleInviteesOtherThanTheOrganizer() {
+    void returnsEnabledStudentsAndTeachersOtherThanTheOrganizerEvenBeforeTheirFirstSignIn() {
         User organizer = users.save(user("Organizer", UserRole.STUDENT));
         User teacher = users.save(user("Alice", UserRole.TEACHER));
         User student = users.save(user("Zoe", UserRole.STUDENT));
@@ -65,10 +65,10 @@ class ReservationOptionRepositoryTest {
         users.save(user("Pending", UserRole.PENDING));
         users.flush();
 
-        List<User> found = users.findByRoleInAndEnabledTrueAndMustChangePasswordFalseAndIdNotOrderByFullNameAscIdAsc(
+        List<User> found = users.findByRoleInAndEnabledTrueAndIdNotOrderByFullNameAscIdAsc(
                 List.of(UserRole.STUDENT, UserRole.TEACHER), organizer.getId());
 
-        assertEquals(List.of(teacher.getId(), student.getId()), found.stream().map(User::getId).toList());
+        assertEquals(List.of(teacher.getId(), temporary.getId(), student.getId()), found.stream().map(User::getId).toList());
     }
 
     @Test

@@ -35,6 +35,24 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
     @Query("select reservation from Reservation reservation where reservation.id = :id")
     Optional<Reservation> findByIdForUpdate(@Param("id") UUID id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select reservation from Reservation reservation where reservation.organizer.id in :organizerIds"
+            + " and reservation.status in :statuses and reservation.startTime > :now order by reservation.id")
+    List<Reservation> findUpcomingByOrganizers(@Param("organizerIds") Collection<UUID> organizerIds,
+            @Param("statuses") Collection<ReservationStatus> statuses, @Param("now") Instant now);
+
+    /** Time reserved by a user as organizer. Sessions they are only invited to are not counted. */
+    @Query(value = """
+            SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (r.end_time - r.start_time))), 0)::bigint
+            FROM reservations r
+            WHERE r.organizer_id = :organizerId
+              AND r.status IN ('PENDING_APPROVAL', 'APPROVED')
+              AND r.start_time >= :weekStart
+              AND r.start_time < :weekEnd
+            """, nativeQuery = true)
+    Long sumOrganizedDurationSeconds(@Param("organizerId") UUID organizerId, @Param("weekStart") Instant weekStart,
+            @Param("weekEnd") Instant weekEnd);
+
     boolean existsByClassroom_IdAndStatusInAndStartTimeLessThanAndEndTimeGreaterThanAndIdNot(
             UUID classroomId, Collection<ReservationStatus> activeStatuses, Instant end, Instant start, UUID excludedId);
 

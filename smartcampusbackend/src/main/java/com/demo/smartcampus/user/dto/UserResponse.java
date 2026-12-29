@@ -1,5 +1,7 @@
 package com.demo.smartcampus.user.dto;
 
+import com.demo.smartcampus.student.Enrolment;
+import com.demo.smartcampus.student.Programme;
 import com.demo.smartcampus.user.entity.User;
 import com.demo.smartcampus.user.entity.UserRole;
 
@@ -16,6 +18,10 @@ public class UserResponse {
     private boolean enabled;
     private boolean mustChangePassword;
     private Instant createdAt;
+    private String massarCode;
+    private Programme programme;
+    private Integer studyYear;
+    private Enrolment enrolment;
 
     public UserResponse() {
     }
@@ -52,7 +58,7 @@ public class UserResponse {
         if (user == null) {
             return null;
         }
-        return new UserResponse(
+        UserResponse response = new UserResponse(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
@@ -62,6 +68,30 @@ public class UserResponse {
                 user.isMustChangePassword(),
                 user.getCreatedAt()
         );
+        if (user.getRole() == UserRole.STUDENT) {
+            response.massarCode = user.getMassarCode();
+            response.programme = user.getProgramme();
+            response.studyYear = user.getStudyYear();
+            response.enrolment = user.getEnrolment();
+        }
+        return response;
+    }
+
+    public String getMassarCode() {
+        return massarCode;
+    }
+
+    public Programme getProgramme() {
+        return programme;
+    }
+
+    public Integer getStudyYear() {
+        return studyYear;
+    }
+
+    /** Null for accounts that are not students. */
+    public Enrolment getEnrolment() {
+        return enrolment;
     }
 
     public UUID getId() {

@@ -171,7 +171,7 @@ class ReservationServiceTest {
         User organizer = user("organizer@example.com", UserRole.STUDENT, false);
         User invited = user("invitee@example.com", UserRole.TEACHER, false);
         when(userRepository.findByEmail(organizer.getEmail())).thenReturn(Optional.of(organizer));
-        when(userRepository.findByRoleInAndEnabledTrueAndMustChangePasswordFalseAndIdNotOrderByFullNameAscIdAsc(
+        when(userRepository.findByRoleInAndEnabledTrueAndIdNotOrderByFullNameAscIdAsc(
                 List.of(UserRole.STUDENT, UserRole.TEACHER), organizer.getId())).thenReturn(List.of(invited));
 
         var options = reservationService.findAttendeeOptions(organizer.getEmail());
@@ -193,7 +193,7 @@ class ReservationServiceTest {
         assertThrows(AccessDeniedException.class, () -> reservationService.findAttendeeOptions(student.getEmail()));
         verify(classroomRepository, never()).findByTypeInOrderByNameAscIdAsc(any());
         verify(userRepository, never())
-                .findByRoleInAndEnabledTrueAndMustChangePasswordFalseAndIdNotOrderByFullNameAscIdAsc(any(), any());
+                .findByRoleInAndEnabledTrueAndIdNotOrderByFullNameAscIdAsc(any(), any());
     }
 
     @Test
@@ -213,7 +213,7 @@ class ReservationServiceTest {
                 .existsByUser_IdAndStatusAndReservation_StatusInAndReservation_StartTimeLessThanAndReservation_EndTimeGreaterThan(
                         eq(organizer.getId()), eq(InvitationStatus.ACCEPTED), any(), any(), any()))
                 .thenReturn(false);
-        when(attendeeRepository.sumAcceptedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(0L);
+        when(reservationRepository.sumOrganizedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(0L);
         when(reservationRepository.saveAndFlush(any(Reservation.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -256,7 +256,7 @@ class ReservationServiceTest {
                 .existsByUser_IdAndStatusAndReservation_StatusInAndReservation_StartTimeLessThanAndReservation_EndTimeGreaterThan(
                         eq(student.getId()), eq(InvitationStatus.ACCEPTED), any(), any(), any()))
                 .thenReturn(false);
-        when(attendeeRepository.sumAcceptedDurationSeconds(eq(student.getId()), any(), any()))
+        when(reservationRepository.sumOrganizedDurationSeconds(eq(student.getId()), any(), any()))
                 .thenReturn(3600L);
 
         assertThrows(
@@ -267,19 +267,28 @@ class ReservationServiceTest {
     }
 
     @Test
-    void invitationAcceptanceChecksAttendeeWeeklyQuota() {
+    void teachersMayInviteStudentsToSessionsLongerThanAStudentCanReserve() {
+        User teacher = user("teacher@example.com", UserRole.TEACHER, false);
+        User student = user("student@example.com", UserRole.STUDENT, false);
+        Classroom classroom = classroom(ClassroomType.REGULAR, 20);
+        CreateReservationRequest request = request(classroom.getId(), 4);
+        request.setAttendeeIds(List.of(student.getId()));
+        when(userRepository.findByEmail(teacher.getEmail())).thenReturn(Optional.of(teacher));
+        when(userRepository.findByIdForUpdate(teacher.getId())).thenReturn(Optional.of(teacher));
+        when(classroomRepository.findByIdForUpdate(classroom.getId())).thenReturn(Optional.of(classroom));
+        when(userRepository.findAllById(List.of(student.getId()))).thenReturn(List.of(student));
+        when(reservationRepository.saveAndFlush(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertEquals(2, reservationService.create(teacher.getEmail(), request).getAttendees().size());
+    }
+
+    @Test
+    void acceptingAnInvitationIgnoresLimitsButStillChecksOverlaps() {
         User student = user("student@example.com", UserRole.STUDENT, false);
         User organizer = user("organizer@example.com", UserRole.TEACHER, false);
-        Classroom classroom = classroom(ClassroomType.REGULAR, 20);
         OffsetDateTime start = futureStart();
-        Reservation reservation = new Reservation(
-                classroom,
-                organizer,
-                "Study group",
-                null,
-                start.toInstant(),
-                start.plusHours(2).toInstant()
-        );
+        Reservation reservation = new Reservation(classroom(ClassroomType.REGULAR, 20), organizer, "Lecture", null,
+                start.toInstant(), start.plusHours(4).toInstant());
         reservation.setId(UUID.randomUUID());
         reservation.setStatus(ReservationStatus.APPROVED);
         ReservationAttendee invitation = new ReservationAttendee(student, InvitationStatus.PENDING);
@@ -292,18 +301,17 @@ class ReservationServiceTest {
         when(attendeeRepository
                 .existsByUser_IdAndStatusAndReservation_StatusInAndReservation_StartTimeLessThanAndReservation_EndTimeGreaterThan(
                         eq(student.getId()), eq(InvitationStatus.ACCEPTED), any(), any(), any()))
-                .thenReturn(false);
-        when(attendeeRepository.sumAcceptedDurationSeconds(eq(student.getId()), any(), any()))
-                .thenReturn(3600L);
+                .thenReturn(true, false);
         InvitationDecisionRequest request = new InvitationDecisionRequest();
         request.setStatus(InvitationStatus.ACCEPTED);
 
-        assertThrows(
-                ReservationConflictException.class,
-                () -> reservationService.respondToInvitation(invitation.getId(), student.getEmail(), request)
-        );
+        assertThrows(ReservationConflictException.class,
+                () -> reservationService.respondToInvitation(invitation.getId(), student.getEmail(), request));
         assertEquals(InvitationStatus.PENDING, invitation.getStatus());
-        verify(attendeeRepository, never()).save(invitation);
+        reservationService.respondToInvitation(invitation.getId(), student.getEmail(), request);
+
+        assertEquals(InvitationStatus.ACCEPTED, invitation.getStatus());
+        verify(reservationRepository, never()).sumOrganizedDurationSeconds(any(), any(), any());
     }
 
     @Test
@@ -408,7 +416,7 @@ class ReservationServiceTest {
         when(userRepository.findByIdForUpdate(manager.getId())).thenReturn(Optional.of(manager));
         when(clubs.findById(clubId)).thenReturn(Optional.of(club));
         when(classroomRepository.findByIdForUpdate(room.getId())).thenReturn(Optional.of(room));
-        when(attendeeRepository.sumAcceptedDurationSeconds(eq(manager.getId()), any(), any())).thenReturn(0L);
+        when(reservationRepository.sumOrganizedDurationSeconds(eq(manager.getId()), any(), any())).thenReturn(0L);
         when(reservationRepository.saveAndFlush(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
         assertEquals("Chess", reservationService.create(manager.getEmail(), request).getClubName());
         request.setReservationType(ReservationType.EVENT);

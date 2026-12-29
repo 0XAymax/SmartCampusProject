@@ -50,6 +50,7 @@ test("changing time clears the room; loading and failed availability prevent sub
     "next/link": { default: "Link" }, "next/navigation": { useRouter: () => ({ push() {} }) },
     "lucide-react": { ArrowLeft: "ArrowLeft", ChevronDown: "ChevronDown", X: "X" },
     "@/components/Reservation/classroom-details": { ClassroomDetails: "ClassroomDetails" },
+    "@/components/Reservation/group-attendee-picker": { GroupAttendeePicker: "GroupAttendeePicker" },
     "@/hooks/use-current-user": { useCurrentUser: () => ({ data: { id: "user", role: "STUDENT" } }) },
     "@/hooks/use-clubs": { useMyClubs: () => ({ data: [{ id: "club-1", name: "Chess" }] }) },
     "@/hooks/use-current-time": { useCurrentTime: () => now },

@@ -236,9 +236,9 @@ allowed:
 
 If a user is both a teacher and a club manager, the teacher policy applies.
 The organizer is automatically an accepted attendee. Student and club-manager
-organizers include every other attendee in `attendeeIds`; invitees use their
-own weekly allowance only after accepting. Their role's maximum session length
-is also checked when they are invited and when they accept.
+organizers include every other attendee in `attendeeIds`. These limits apply to
+the organizer only: an invitation has no maximum length for the person invited
+and never uses their weekly allowance.
 
 Create a reservation with an ISO-8601 start and end time:
 
@@ -259,9 +259,9 @@ Content-Type: application/json
 
 Reservations require administrator approval. Pending and approved reservations
 hold the room slot; overlapping reservations in the same room are rejected.
-Attendees cannot accept overlapping sessions. Weekly hours are counted by the
-reservation's start week in `Africa/Casablanca`; pending invites do not consume
-hours, and cancelling or rejecting a reservation releases them.
+Attendees cannot accept overlapping sessions. Weekly hours count the
+reservations a user organizes, by start week in `Africa/Casablanca`; cancelling
+or rejecting a reservation releases them.
 
 Users can list their reservations with `GET /api/reservations/mine` and their
 invitations with `GET /api/reservations/invitations`. Respond to an invitation

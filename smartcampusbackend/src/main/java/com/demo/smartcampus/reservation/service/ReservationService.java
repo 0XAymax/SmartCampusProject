@@ -140,14 +140,12 @@ public class ReservationService {
                     .orElseThrow());
         }
         for (User invitedUser : invitedUsers) {
-            ensureActive(invitedUser);
-            BookingPolicy invitedPolicy = BookingPolicy.forUser(invitedUser);
-            if (duration.compareTo(invitedPolicy.maxSession()) > 0) {
-                throw new ReservationConflictException(
-                        invitedUser.getFullName() + " cannot attend a session longer than "
-                                + invitedPolicy.maxSession().toHours() + " hours"
-                );
+            // People who have not signed in yet can be invited; they answer after changing their password.
+            if (!invitedUser.isEnabled()) {
+                throw new ReservationConflictException(invitedUser.getFullName() + " no longer has an active account");
             }
+            // Only the role is checked: booking limits apply to the organizer, never to the people invited.
+            BookingPolicy.forUser(invitedUser);
         }
 
         ensureNoOutage(classroom.getId(), startTime, endTime);
@@ -221,9 +219,10 @@ public class ReservationService {
         User organizer = findUserByEmail(email);
         ensureActive(organizer);
         BookingPolicy.forUser(organizer);
-        return userRepository.findByRoleInAndEnabledTrueAndMustChangePasswordFalseAndIdNotOrderByFullNameAscIdAsc(
+        boolean withStudies = organizer.getRole() == UserRole.TEACHER;
+        return userRepository.findByRoleInAndEnabledTrueAndIdNotOrderByFullNameAscIdAsc(
                 List.of(UserRole.STUDENT, UserRole.TEACHER), organizer.getId()).stream()
-                .map(ReservationAttendeeOption::fromEntity)
+                .map(user -> ReservationAttendeeOption.fromEntity(user, withStudies))
                 .toList();
     }
 
@@ -292,13 +291,8 @@ public class ReservationService {
         }
 
         if (request.getStatus() == InvitationStatus.ACCEPTED) {
-            BookingPolicy policy = BookingPolicy.forUser(user);
-            Duration duration = Duration.between(reservation.getStartTime(), reservation.getEndTime());
-            if (duration.compareTo(policy.maxSession()) > 0) {
-                throw new ReservationConflictException("This session exceeds your maximum session duration");
-            }
+            BookingPolicy.forUser(user);
             ensureNoUserConflict(user.getId(), reservation.getStartTime(), reservation.getEndTime());
-            ensureWeeklyLimit(user, policy, reservation.getStartTime(), duration);
         }
 
         attendee.setStatus(request.getStatus());
@@ -432,19 +426,16 @@ public class ReservationService {
         }
         for (ReservationAttendee participant : participants) {
             User user = lockedUsers.get(participant.getUser().getId());
-            BookingPolicy policy = BookingPolicy.forUser(user);
-            if (duration.compareTo(policy.maxSession()) > 0) {
-                throw new ReservationConflictException(user.getFullName() + " cannot attend a session this long");
-            }
+            BookingPolicy.forUser(user);
             if (participant.getStatus() == InvitationStatus.ACCEPTED) {
                 if (attendeeRepository
                         .existsByUser_IdAndStatusAndReservation_StatusInAndReservation_StartTimeLessThanAndReservation_EndTimeGreaterThanAndReservation_IdNot(
                                 user.getId(), InvitationStatus.ACCEPTED, ACTIVE_STATUSES, end, start, reservationId)) {
                     throw new ReservationConflictException(user.getFullName() + " has an overlapping reservation");
                 }
-                ensureWeeklyLimitForMove(user, policy, start, duration, reservation);
             }
         }
+        ensureWeeklyLimitForMove(organizer, organizerPolicy, start, duration, reservation);
         boolean changed = !reservation.getClassroom().getId().equals(classroom.getId())
                 || !reservation.getStartTime().equals(start) || !reservation.getEndTime().equals(end);
         reservation.setClassroom(classroom);
@@ -457,7 +448,7 @@ public class ReservationService {
         return ReservationResponse.fromEntity(reservationRepository.saveAndFlush(reservation));
     }
 
-    private void ensureWeeklyLimitForMove(User user, BookingPolicy policy, Instant start, Duration duration,
+    private void ensureWeeklyLimitForMove(User organizer, BookingPolicy policy, Instant start, Duration duration,
                                           Reservation reservation) {
         if (policy.weeklyLimit() == null) {
             return;
@@ -466,13 +457,13 @@ public class ReservationService {
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         Instant weekStart = monday.atStartOfDay(QUOTA_TIME_ZONE).toInstant();
         Instant weekEnd = monday.plusWeeks(1).atStartOfDay(QUOTA_TIME_ZONE).toInstant();
-        Long sum = attendeeRepository.sumAcceptedDurationSeconds(user.getId(), weekStart, weekEnd);
+        Long sum = reservationRepository.sumOrganizedDurationSeconds(organizer.getId(), weekStart, weekEnd);
         long existingSeconds = sum == null ? 0 : sum;
         if (!reservation.getStartTime().isBefore(weekStart) && reservation.getStartTime().isBefore(weekEnd)) {
             existingSeconds -= Duration.between(reservation.getStartTime(), reservation.getEndTime()).toSeconds();
         }
         if (existingSeconds + duration.toSeconds() > policy.weeklyLimit().toSeconds()) {
-            throw new ReservationConflictException(user.getFullName() + " would exceed the weekly reservation limit");
+            throw new ReservationConflictException(organizer.getFullName() + " would exceed the weekly reservation limit");
         }
     }
 
@@ -509,7 +500,7 @@ public class ReservationService {
         }
     }
 
-    private void ensureWeeklyLimit(User user, BookingPolicy policy, Instant startTime, Duration requestedDuration) {
+    private void ensureWeeklyLimit(User organizer, BookingPolicy policy, Instant startTime, Duration requestedDuration) {
         if (policy.weeklyLimit() == null) {
             return;
         }
@@ -518,7 +509,7 @@ public class ReservationService {
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         Instant weekStart = weekDate.atStartOfDay(QUOTA_TIME_ZONE).toInstant();
         Instant weekEnd = weekDate.plusWeeks(1).atStartOfDay(QUOTA_TIME_ZONE).toInstant();
-        Long recordedSeconds = attendeeRepository.sumAcceptedDurationSeconds(user.getId(), weekStart, weekEnd);
+        Long recordedSeconds = reservationRepository.sumOrganizedDurationSeconds(organizer.getId(), weekStart, weekEnd);
         long existingSeconds = recordedSeconds == null ? 0 : recordedSeconds;
         if (existingSeconds + requestedDuration.toSeconds() > policy.weeklyLimit().toSeconds()) {
             throw new ReservationConflictException(

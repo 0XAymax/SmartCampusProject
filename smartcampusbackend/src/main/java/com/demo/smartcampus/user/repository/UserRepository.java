@@ -21,7 +21,19 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmail(String email);
 
-    List<User> findByRoleInAndEnabledTrueAndMustChangePasswordFalseAndIdNotOrderByFullNameAscIdAsc(
+    boolean existsByMassarCode(String massarCode);
+
+    List<User> findByRole(UserRole role);
+
+    @Query("select user.email from User user")
+    List<String> findAllEmails();
+
+    /** Locks in id order so that two imports cannot block each other. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select user from User user where user.role = :role order by user.id")
+    List<User> findByRoleForUpdate(@Param("role") UserRole role);
+
+    List<User> findByRoleInAndEnabledTrueAndIdNotOrderByFullNameAscIdAsc(
             Collection<UserRole> roles, UUID id);
 
     List<User> findByRoleInAndEnabledTrue(Collection<UserRole> roles);

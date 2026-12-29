@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
 import { ClassroomDetails } from "@/components/Reservation/classroom-details";
+import { GroupAttendeePicker } from "@/components/Reservation/group-attendee-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -89,7 +90,6 @@ export default function NewReservationPage() {
     if (attendees.length + 1 > selectedClassroom.capacity) return setError("The number of attendees exceeds this classroom's capacity.");
     const duration = new Date(currentWindow.endTime).getTime() - new Date(currentWindow.startTime).getTime();
     if (duration > maxHours * 60 * 60 * 1000) return setError(`Your maximum session duration is ${maxHours} hours.`);
-    if (duration > 2 * 60 * 60 * 1000 && attendees.some(person => person.role === "STUDENT")) return setError("Students cannot attend sessions longer than 2 hours.");
     try {
       const reservation = await create.mutateAsync({ classroomId, reservationType, ...(clubId && reservationType !== "STUDY" ? { clubId } : {}), title: title.trim(), ...(reason.trim() ? { reason: reason.trim() } : {}), startTime: currentWindow.startTime, endTime: currentWindow.endTime, attendeeIds: attendees.map(person => person.id) });
       router.push(`/portal/dashboard/reservations/${reservation.id}`);
@@ -130,16 +130,16 @@ export default function NewReservationPage() {
         {user?.role === "STUDENT" && clubs.isError && <div role="alert" className="text-sm text-destructive">Could not load your clubs. <Button type="button" variant="outline" size="sm" onClick={() => clubs.refetch()}>Retry</Button></div>}
         <div className="space-y-1.5"><Label htmlFor="title">Title</Label><Input id="title" required maxLength={150} value={title} onChange={e => setTitle(e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="reason">Reason (optional)</Label><Textarea id="reason" maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></div>
-        <div className="space-y-2"><Label htmlFor="attendee-selector">Attendees (optional)</Label>
+        {user?.role === "TEACHER" && options.attendees.data ? <GroupAttendeePicker people={options.attendees.data} selected={attendees} onChange={setAttendees} capacity={selectedClassroom?.capacity} classroomName={selectedClassroom?.name} disabled={create.isPending} /> : <div className="space-y-2"><Label htmlFor="attendee-selector">Attendees (optional)</Label>
           <Popover><PopoverTrigger asChild><Button id="attendee-selector" type="button" variant="outline" className="w-full justify-between" disabled={!options.attendees.data?.length || create.isPending}><span>{options.attendees.isPending ? "Loading attendees…" : attendees.length ? `${attendees.length} selected` : "Select attendees"}</span><ChevronDown className="size-4" /></Button></PopoverTrigger>
             <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-3">
               <Label htmlFor="attendee-search" className="sr-only">Search attendees</Label><Input id="attendee-search" placeholder="Search by name" value={attendeeSearch} onChange={e => setAttendeeSearch(e.target.value)} />
-              <div className="max-h-56 space-y-1 overflow-y-auto">{visibleAttendees?.length ? visibleAttendees.map(person => <div key={person.id} className="flex items-center gap-2 rounded-md p-2 hover:bg-muted"><Checkbox id={`attendee-${person.id}`} checked={attendees.some(selected => selected.id === person.id)} onCheckedChange={checked => setAttendees(current => checked === true ? [...current, person] : current.filter(selected => selected.id !== person.id))} /><Label htmlFor={`attendee-${person.id}`} className="min-w-0 cursor-pointer break-all text-sm">{attendeeLabel(person)}</Label></div>) : <p className="p-2 text-sm text-muted-foreground">No matching attendees.</p>}</div>
+              <div className="max-h-56 space-y-1 overflow-y-auto">{visibleAttendees?.length ? visibleAttendees.slice(0, 80).map(person => <div key={person.id} className="flex items-center gap-2 rounded-md p-2 hover:bg-muted"><Checkbox id={`attendee-${person.id}`} checked={attendees.some(selected => selected.id === person.id)} onCheckedChange={checked => setAttendees(current => checked === true ? [...current, person] : current.filter(selected => selected.id !== person.id))} /><Label htmlFor={`attendee-${person.id}`} className="min-w-0 cursor-pointer break-all text-sm">{attendeeLabel(person)}</Label></div>) : <p className="p-2 text-sm text-muted-foreground">No matching attendees.</p>}{(visibleAttendees?.length ?? 0) > 80 && <p className="p-2 text-xs text-muted-foreground">Showing the first 80. Search to find someone else.</p>}</div>
             </PopoverContent>
           </Popover>
           {options.attendees.isError ? <div role="alert" className="flex items-center gap-2 text-xs text-destructive"><span>Could not load attendees.{options.attendees.data && " The list may be out of date."}</span><Button type="button" variant="outline" size="sm" onClick={() => options.attendees.refetch()}>Retry</Button></div> : options.attendees.data?.length === 0 ? <p className="text-xs text-muted-foreground">No eligible attendees are available.</p> : <p className="text-xs text-muted-foreground">You are included automatically. Select any additional attendees.</p>}
           {attendees.length > 0 && <ul className="flex flex-wrap gap-2">{attendees.map(person => <li key={person.id} className="flex max-w-full items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs"><span className="break-all">{attendeeLabel(person)}</span><Button type="button" variant="ghost" size="icon-sm" className="size-6 shrink-0" aria-label={`Remove ${attendeeLabel(person)}`} onClick={() => setAttendees(current => current.filter(selected => selected.id !== person.id))}><X className="size-3" /></Button></li>)}</ul>}
-        </div>
+        </div>}
         <p className="text-sm text-muted-foreground">{user?.role === "TEACHER" ? "Teachers may request any classroom type for up to 4 hours per session." : user?.clubManager ? "Student club managers may request regular rooms, sports rooms, amphitheatres and theatres for up to 2 hours per session and 6 hours per week." : "Students may request regular rooms for up to 2 hours per session and 2 hours per week."}</p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" disabled={create.isPending || !roomsReady || !selectedClassroom}>{create.isPending ? "Submitting…" : "Submit request"}</Button>

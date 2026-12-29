@@ -4,6 +4,8 @@ import com.demo.smartcampus.common.exception.DuplicateEmailException;
 import com.demo.smartcampus.club.ClubRepository;
 import com.demo.smartcampus.reservation.exception.ReservationConflictException;
 import com.demo.smartcampus.common.util.EmailNormalizer;
+import com.demo.smartcampus.student.Enrolment;
+import com.demo.smartcampus.student.MassarCode;
 import com.demo.smartcampus.user.dto.ChangePasswordRequest;
 import com.demo.smartcampus.user.dto.CreateAdministratorRequest;
 import com.demo.smartcampus.user.dto.CreateUserRequest;
@@ -62,12 +64,20 @@ public class UserService {
         if (request.isClubManager()) {
             throw new IllegalArgumentException("Assign club managers through club management");
         }
+        boolean hasAnyStudies = request.getMassarCode() != null || request.getProgramme() != null || request.getStudyYear() != null;
+        if (request.getRole() == UserRole.TEACHER && hasAnyStudies) {
+            throw new IllegalArgumentException("Only students have a Massar code, a programme and a year");
+        }
+        if (request.getRole() == UserRole.STUDENT && (request.getMassarCode() == null || request.getProgramme() == null
+                || request.getStudyYear() == null)) {
+            throw new IllegalArgumentException("A student needs a Massar code, a programme and a year");
+        }
         return createAccount(
                 request.getFullName(),
                 request.getEmail(),
                 request.getTemporaryPassword(),
                 request.getRole(),
-                request.isClubManager()
+                request
         );
     }
 
@@ -78,7 +88,7 @@ public class UserService {
                 request.getEmail(),
                 request.getTemporaryPassword(),
                 UserRole.ADMINISTRATOR,
-                false
+                null
         );
     }
 
@@ -96,6 +106,12 @@ public class UserService {
         if (role != UserRole.STUDENT && clubs.existsByManagerId(id)) {
             throw new ReservationConflictException("Remove this student's club assignments before changing their role");
         }
+        if (role != UserRole.STUDENT) {
+            if (user.getEnrolment() != Enrolment.ENROLLED) {
+                throw new ReservationConflictException("Re-enrol this student before changing their role");
+            }
+            user.setStudies(null, null, null);
+        }
         user.setRole(role);
         return userRepository.save(user);
     }
@@ -105,6 +121,9 @@ public class UserService {
         User user = userRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + id));
         assertCanManage(actorRole, user);
+        if (enabled && user.getEnrolment() != Enrolment.ENROLLED) {
+            throw new ReservationConflictException("Change the enrolment of this student to give access back");
+        }
         user.setEnabled(enabled);
         return userRepository.save(user);
     }
@@ -141,7 +160,7 @@ public class UserService {
             String email,
             String temporaryPassword,
             UserRole role,
-            boolean clubManager
+            CreateUserRequest studies
     ) {
         String normalizedEmail = EmailNormalizer.normalize(email);
         if (userRepository.existsByEmail(normalizedEmail)) {
@@ -154,7 +173,13 @@ public class UserService {
                 passwordEncoder.encode(temporaryPassword),
                 role
         );
-        user.setClubManager(clubManager);
+        if (role == UserRole.STUDENT) {
+            String code = MassarCode.normalize(studies.getMassarCode());
+            if (userRepository.existsByMassarCode(code)) {
+                throw new ReservationConflictException("Massar code is already used: " + code);
+            }
+            user.setStudies(code, studies.getProgramme(), studies.getStudyYear());
+        }
         user.setMustChangePassword(true);
         try {
             return userRepository.saveAndFlush(user);

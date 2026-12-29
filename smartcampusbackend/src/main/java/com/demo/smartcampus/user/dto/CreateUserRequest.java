@@ -1,9 +1,12 @@
 package com.demo.smartcampus.user.dto;
 
+import com.demo.smartcampus.student.MassarCode;
+import com.demo.smartcampus.student.Programme;
 import com.demo.smartcampus.user.entity.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CreateUserRequest {
@@ -25,6 +28,37 @@ public class CreateUserRequest {
     private UserRole role;
 
     private boolean clubManager;
+
+    @Pattern(regexp = MassarCode.PATTERN, message = "must be one letter followed by 9 digits")
+    private String massarCode;
+
+    private Programme programme;
+
+    private Integer studyYear;
+
+    public String getMassarCode() {
+        return massarCode;
+    }
+
+    public void setMassarCode(String massarCode) {
+        this.massarCode = massarCode;
+    }
+
+    public Programme getProgramme() {
+        return programme;
+    }
+
+    public void setProgramme(Programme programme) {
+        this.programme = programme;
+    }
+
+    public Integer getStudyYear() {
+        return studyYear;
+    }
+
+    public void setStudyYear(Integer studyYear) {
+        this.studyYear = studyYear;
+    }
 
     public String getFullName() {
         return fullName;

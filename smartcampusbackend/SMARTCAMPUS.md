@@ -86,10 +86,10 @@ With none set, any user can request any room for any length.
   the room**; rejecting or cancelling releases it.
 - A request is refused if the room is already held at that time, if the organizer already has an overlapping
   reservation, or if the people invited don't fit the room's **capacity**.
-- The **organizer counts as attending**. When invitees accept, their schedule conflicts are checked, and the booking
-  rules too if the admin applies them.
+- The **organizer counts as attending**. When invitees accept, only their schedule conflicts are checked: limits
+  apply to the organizer, never to the people invited.
 - If a weekly quota is set, it uses **Africa/Casablanca** time and the week (Monday–Sunday) that contains the
-  session's start; invitees count toward it only after accepting.
+  session's start; only sessions the user organizes count, not invitations.
 - Times are in whole minutes, in the future, end after start.
 
 Reservation types (COURSE, EXAM, STUDY, CLUB_MEETING, EVENT): courses and exams are seeded by the

@@ -86,7 +86,7 @@ class ReservationMoveServiceTest {
 
     @Test
     void sameRoomMoveExcludesSelfFromConflictsAndWeeklyQuotaAndRetainsResponses() {
-        when(attendees.sumAcceptedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(7200L);
+        when(reservations.sumOrganizedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(7200L);
         var result = service.moveByAdministrator(reservation.getId(), admin.getEmail(), request);
         assertEquals(request.getStartTime().toInstant(), result.getStartTime());
         assertEquals(ReservationStatus.APPROVED, result.getStatus());
@@ -134,7 +134,7 @@ class ReservationMoveServiceTest {
 
     @Test
     void moveRefusesExceededQuotaAndDisallowedRoomType() {
-        when(attendees.sumAcceptedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(10800L);
+        when(reservations.sumOrganizedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(10800L);
         assertThrows(ReservationConflictException.class,
                 () -> service.moveByAdministrator(reservation.getId(), admin.getEmail(), request));
         Classroom lab = new Classroom("Lab", "IT", ClassroomType.LAB, 10, null);
@@ -149,21 +149,23 @@ class ReservationMoveServiceTest {
     void movingToAnotherWeekCountsThatWeeksReservationsWithoutSubtractingTheOldOne() {
         request.setStartTime(oldStart.plusDays(7));
         request.setEndTime(oldStart.plusDays(7).plusHours(1));
-        when(attendees.sumAcceptedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(7200L);
+        when(reservations.sumOrganizedDurationSeconds(eq(organizer.getId()), any(), any())).thenReturn(7200L);
         assertThrows(ReservationConflictException.class,
                 () -> service.moveByAdministrator(reservation.getId(), admin.getEmail(), request));
         assertEquals(oldStart.toInstant(), reservation.getStartTime());
     }
 
     @Test
-    void pendingInviteeCannotBeMovedToASessionLongerThanTheirLimit() {
+    void onlyTheOrganizersLimitsApplyWhenMoving() {
         organizer.setRole(UserRole.TEACHER);
         guest.setRole(UserRole.STUDENT);
-        accepted.setStatus(InvitationStatus.PENDING);
-        request.setEndTime(request.getStartTime().plusHours(3));
+        request.setEndTime(request.getStartTime().plusHours(4));
+        service.moveByAdministrator(reservation.getId(), admin.getEmail(), request);
+        assertEquals(request.getEndTime().toInstant(), reservation.getEndTime());
+        verify(reservations, never()).sumOrganizedDurationSeconds(eq(guest.getId()), any(), any());
+        request.setEndTime(request.getStartTime().plusHours(5));
         assertThrows(ReservationConflictException.class,
                 () -> service.moveByAdministrator(reservation.getId(), admin.getEmail(), request));
-        assertEquals(InvitationStatus.PENDING, accepted.getStatus());
     }
 
     @Test
